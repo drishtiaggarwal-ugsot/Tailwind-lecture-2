@@ -1,0 +1,1716 @@
+<title>Tailwind Layout Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Interactive lecture: Tailwind layout, positioning, spacing, responsive design, state variants, transitions, animations and configuration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  /* The lecture chrome is plain CSS (classes start with x-). Tailwind only styles the demo boxes.
+     Preflight is off so it can't reset the lecture page; a small reset is scoped to .tw below.
+     "brand" reads a CSS variable so the Configuration lesson can recolour it live. */
+  tailwind.config = {
+    corePlugins: { preflight: false },
+    theme: { extend: { colors: { brand: 'rgb(var(--brand) / <alpha-value>)' } } }
+  };
+</script>
+<style>
+/* Layout: one reading column of lessons; each lesson pairs a short explanation with a "browser window" playground. */
+:root{
+  --bg:#fcfbfa; --surface:#ffffff; --surface-2:#f4f1ef; --ink:#1a1a1a; --muted:#5d5755; --line:#e8e2de;
+  --accent:#e00c16; --accent-ink:#ffffff; --accent-soft:#fdecec; --good:#15803d; --good-soft:#e6f6ea; --bad:#b91c1c; --bad-soft:#fdeaea;
+  --pill:#171414; --pill-ink:#f6f2f0; --pill-2:#2a2524;
+  --stage-bg:#f1f5f9; --stage-ink:#111827; --stage-chrome:#e5e7eb; --stage-chrome-ink:#6b7280;
+  --code-bg:#1c1918; --code-ink:#f3efed; --t-tag:#ff9b9b; --t-attr:#ffd479; --t-str:#a8e6a3; --t-prop:#93cbff; --t-dim:#9a918d;
+  --stk-space:#ffe27a; --stk-type:#b9dcff; --stk-color:#ffc4d8; --stk-shape:#c4f0cd; --stk-layout:#dccbff; --stk-pre:#ffd2ab; --stk-custom:#f1ece8; --stk-ink:#1a1a1a;
+  --font-display:"Space Grotesk",Inter,system-ui,sans-serif; --font-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:18px; --header-h:60px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#131111; --surface:#1c1918; --surface-2:#262120; --ink:#f4efed; --muted:#aaa19d; --line:#352e2c;
+  --accent:#ff4d55; --accent-ink:#1a0707; --accent-soft:#3b1719; --good:#4ade80; --good-soft:#163222; --bad:#f87171; --bad-soft:#3a1616;
+  --pill:#f4efed; --pill-ink:#171414; --pill-2:#d9d1ce; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#131111; --surface:#1c1918; --surface-2:#262120; --ink:#f4efed; --muted:#aaa19d; --line:#352e2c;
+  --accent:#ff4d55; --accent-ink:#1a0707; --accent-soft:#3b1719; --good:#4ade80; --good-soft:#163222; --bad:#f87171; --bad-soft:#3a1616;
+  --pill:#f4efed; --pill-ink:#171414; --pill-2:#d9d1ce; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+/* ---------- scoped mini reset for Tailwind demo areas (zero specificity so utilities always win) ---------- */
+:where(.tw){font-family:var(--font-body);color:var(--stage-ink);line-height:1.5;font-size:16px}
+:where(.tw) :where(*,*::before,*::after){box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+:where(.tw) :where(h1,h2,h3,p,ul){margin:0;font-size:inherit;font-weight:inherit}
+:where(.tw) :where(button){font:inherit;color:inherit;background:transparent;padding:0;cursor:pointer;line-height:inherit}
+
+/* ---------- header ---------- */
+.x-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.x-head-in{height:var(--header-h);max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.x-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.x-brand-mark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-family:var(--font-mono);font-size:13px;transform:rotate(-6deg)}
+.x-head-links{display:flex;gap:18px;font-size:14px}
+@media (max-width:720px){ .x-head-links a:not(:last-child){display:none} }
+.x-brand{white-space:nowrap}
+.x-head-links a{color:var(--muted);text-decoration:none;white-space:nowrap}.x-head-links a:hover{color:var(--ink)}
+.x-progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent);transition:width .15s}
+
+/* ---------- section scaffolding ---------- */
+.x-sec{padding-block:72px;scroll-margin-top:var(--header-h);border-bottom:1px solid var(--line)}
+.x-in{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.x-eyebrow{font-family:var(--font-display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-size:14px;margin:0 0 10px}
+.x-h1{font-family:var(--font-display);font-weight:700;font-size:clamp(38px,6vw,64px);line-height:1.05;letter-spacing:-.02em;margin:0 0 20px;text-wrap:balance}
+.x-h2{font-family:var(--font-display);font-weight:700;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+.x-h3{font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.25;margin:0 0 8px}
+.x-lead{font-size:19px;color:var(--muted);max-width:66ch;margin:0 0 28px}
+.x-p{max-width:66ch;margin:0 0 14px}
+.x-muted{color:var(--muted)}
+.x-red{color:var(--accent)}
+.x-small{font-size:14px}
+.x-stack{display:flex;flex-direction:column;gap:18px}
+.x-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.x-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.x-two > *{min-width:0}
+@media (max-width:860px){ .x-two{grid-template-columns:1fr} }
+.x-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.x-card-tight{padding:18px}
+.x-mt{margin-top:28px}
+.x-note{display:flex;gap:14px;background:var(--surface-2);border-radius:var(--r);padding:18px 20px;margin-top:28px}
+.x-note b.x-tag{font-family:var(--font-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);white-space:nowrap;padding-top:3px}
+.x-note p{margin:0}
+.x-quote{border-left:4px solid var(--accent);background:var(--accent-soft);padding:16px 20px;border-radius:0 12px 12px 0;font-size:19px;font-weight:600;margin:24px 0;max-width:66ch}
+code,.x-code{font-family:var(--font-mono);font-size:.9em}
+:not(pre) > code{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* ---------- buttons ---------- */
+.x-btn{display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--font-body);padding:12px 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;transition:transform .1s,background .15s}
+.x-btn:hover{background:var(--surface-2)}
+.x-btn:active{transform:scale(.97)}
+.x-btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.x-btn-primary:hover{background:var(--accent);filter:brightness(1.08)}
+.x-btn-sm{padding:8px 14px;font-size:14px}
+.x-seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.x-opt{font:500 13px/1 var(--font-mono);padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.x-opt:hover{border-color:var(--muted)}
+.x-opt[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.x-label{font:600 12px/1.2 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.x-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:15px;background:none;border:0;color:var(--ink);padding:0}
+.x-switch-track{width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.x-switch-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px #0003;transition:transform .2s}
+.x-switch[aria-checked="true"] .x-switch-track{background:var(--accent)}
+.x-switch[aria-checked="true"] .x-switch-track::after{transform:translateX(20px)}
+input[type="range"]{accent-color:var(--accent);width:100%}
+.x-input{width:100%;font:500 15px/1.4 var(--font-mono);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.x-input:focus{outline:3px solid var(--accent);outline-offset:0;border-color:transparent}
+
+/* ---------- stickers ---------- */
+.x-stk{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 var(--font-mono);color:var(--stk-ink);padding:7px 10px;border-radius:8px;background:var(--stk-custom);border:1px solid #00000018;box-shadow:0 2px 0 #00000022,0 4px 10px -4px #0000002a;transform:rotate(var(--rot,-1.5deg));position:relative;white-space:nowrap;user-select:none}
+.x-stk::after{content:"";position:absolute;right:-1px;top:-1px;width:9px;height:9px;background:linear-gradient(225deg,var(--bg) 50%,#00000022 50%);border-radius:0 7px 0 3px}
+.x-stk:nth-child(3n){--rot:1.2deg}.x-stk:nth-child(3n+1){--rot:-.6deg}
+.x-stk--space{background:var(--stk-space)}.x-stk--type{background:var(--stk-type)}.x-stk--color{background:var(--stk-color)}.x-stk--shape{background:var(--stk-shape)}.x-stk--layout{background:var(--stk-layout)}.x-stk--pre{background:var(--stk-pre)}
+button.x-stk{cursor:pointer}
+button.x-stk:hover{transform:rotate(0) translateY(-2px)}
+.x-stk.is-dim{opacity:.35;filter:grayscale(.6)}
+.x-stk.is-held{outline:3px solid var(--accent);outline-offset:3px;transform:rotate(0) scale(1.06)}
+.x-stk.is-struck{opacity:.45;text-decoration:line-through}
+.x-stk .x-x{font-size:11px;opacity:.6}
+.x-legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--muted)}
+.x-legend span{display:inline-flex;align-items:center;gap:6px}
+.x-legend i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid #0001}
+
+/* ---------- fake browser window ---------- */
+.x-win{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--stage-bg);box-shadow:0 18px 40px -24px #0000004d}
+.x-win-bar{display:flex;align-items:center;gap:7px;padding:9px 12px;background:var(--stage-chrome);color:var(--stage-chrome-ink);font:500 12px/1 var(--font-mono)}
+.x-win-bar i{width:10px;height:10px;border-radius:50%;background:#f87171;display:inline-block}.x-win-bar i:nth-child(2){background:#fbbf24}.x-win-bar i:nth-child(3){background:#34d399}
+.x-win-bar span{margin-left:8px;background:#ffffffb3;padding:4px 10px;border-radius:6px;color:#4b5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x-win-body{padding:28px;min-height:160px;background:var(--stage-bg);color:var(--stage-ink)}
+.x-center{display:flex;align-items:center;justify-content:center}
+
+/* ---------- code ---------- */
+.x-pre{background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:16px 18px;font:400 14px/1.7 var(--font-mono);overflow-x:auto;margin:0;white-space:pre;position:relative}
+.x-pre-file{display:block;font:600 11px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--t-dim);margin-bottom:10px}
+.t-tag{color:var(--t-tag)}.t-attr{color:var(--t-attr)}.t-str{color:var(--t-str)}.t-prop{color:var(--t-prop)}.t-dim{color:var(--t-dim)}
+.x-copy{position:absolute;top:10px;right:10px;font:600 12px/1 var(--font-body);padding:7px 10px;border-radius:8px;border:1px solid #ffffff2a;background:#ffffff12;color:var(--code-ink);cursor:pointer}
+.x-pre .x-hit{background:#ffffff1f;border-radius:4px;outline:1px solid #ffffff44}
+.x-pre button.x-part{font:inherit;color:inherit;background:none;border:0;padding:0 2px;border-radius:4px;cursor:pointer;border-bottom:1px dashed currentColor}
+.x-pre button.x-part:hover,.x-pre button.x-part[aria-pressed="true"]{background:#ffffff22}
+
+/* ---------- hero ---------- */
+.x-hero{padding-block:64px 72px;background:radial-gradient(ellipse at 85% 0%,var(--accent-soft),transparent 60%)}
+.x-hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.x-hero-grid > *{min-width:0}
+@media (max-width:900px){ .x-hero-grid{grid-template-columns:1fr} }
+.x-crumb{font-size:14px;color:var(--muted);margin:0 0 18px}
+.x-hero-stage{min-height:200px;flex-direction:column;gap:22px}
+.x-hero-stickers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.x-hero-code{font:500 13px/1.5 var(--font-mono);color:#374151;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px;max-width:100%;overflow-x:auto;white-space:nowrap}
+
+/* ---------- learn list ---------- */
+.x-learn{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:part}
+@media (max-width:980px){ .x-learn{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:520px){ .x-learn{grid-template-columns:1fr} }
+.x-learn a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.x-learn a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.x-learn b{display:block;font:700 15px/1 var(--font-mono);color:var(--accent);margin-bottom:10px}
+.x-learn strong{display:block;font-family:var(--font-display);font-size:18px;margin-bottom:6px}
+.x-learn span{font-size:14px;color:var(--muted)}
+
+/* ---------- sorting game (HTML vs CSS) ---------- */
+.x-sort{display:grid;gap:10px}
+.x-sort-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-2);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+.x-sort-row.is-good{background:var(--good-soft)}.x-sort-row.is-bad{background:var(--bad-soft)}
+.x-sort-row .x-why{flex-basis:100%;font-size:14px;color:var(--muted);margin:0}
+
+/* ---------- x-ray ---------- */
+.x-xray [data-tag]{outline:2px dashed #e00c16;outline-offset:4px;position:relative;cursor:pointer}
+.x-xray [data-tag]::before{content:"<" attr(data-tag) ">";position:absolute;top:-14px;left:-6px;font:700 11px/1 var(--font-mono);color:#fff;background:#e00c16;padding:3px 6px;border-radius:5px;z-index:2;letter-spacing:0;text-transform:none;font-style:normal}
+.x-xray [data-tag="div"]{outline-color:#7c3aed;outline-offset:10px}
+.x-xray [data-tag="div"]::before{background:#7c3aed;top:-22px;left:-12px}
+.x-xray [data-tag].is-picked{outline-style:solid;outline-width:3px}
+
+/* ---------- class demo ---------- */
+.x-classdemo .blue-title{color:#2563eb}
+.x-classdemo .big-text{font-size:2.1rem}
+.x-classdemo .centered{text-align:center}
+.x-boxes{display:grid;gap:12px}
+.x-box{border:2px dashed #cbd5e1;border-radius:12px;padding:14px 16px;background:#fff;transition:border-color .15s,background .15s}
+.x-box.is-target{border-color:#e00c16;background:#fff5f5;cursor:copy}
+.x-box h1{font-size:1.25rem;font-weight:700;margin:0;font-family:var(--font-body);color:#111827}
+.x-box-code{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font:500 13px/1.4 var(--font-mono);color:#6b7280}
+.x-box-code .x-stk{font-size:12px;padding:5px 8px}
+
+/* ---------- normal-way file growth ---------- */
+.x-files{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){ .x-files{grid-template-columns:1fr} }
+.x-files .x-pre{max-height:280px;overflow:auto}
+.x-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.x-stat{background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.x-stat b{display:block;font:700 28px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.x-stat span{font-size:13px;color:var(--muted)}
+.x-probs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){ .x-probs{grid-template-columns:1fr} }
+.x-prob{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;transition:all .25s}
+.x-prob.is-lit{border-color:var(--accent);background:var(--accent-soft)}
+.x-bubble{font-size:15px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:inline-block;min-height:44px}
+
+/* ---------- flip cards ---------- */
+.x-flips{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:900px){ .x-flips{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:460px){ .x-flips{grid-template-columns:1fr} }
+.x-flips-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){ .x-flips-3{grid-template-columns:1fr} }
+.x-flip{min-width:0;perspective:900px;min-height:150px;background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.x-flip-in{position:relative;width:100%;height:100%;min-height:150px;transition:transform .45s;transform-style:preserve-3d}
+.x-flip[aria-pressed="true"] .x-flip-in{transform:rotateY(180deg)}
+.x-flip-f,.x-flip-b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line)}
+.x-flip-f{background:var(--surface)}
+.x-flip-f b{font-family:var(--font-display);font-size:22px}
+.x-flip-f small{color:var(--muted);font-size:13px}
+.x-flip-b{background:var(--ink);color:var(--bg);transform:rotateY(180deg);font-size:15px;justify-content:center}
+.x-flip-b small{opacity:.7;font-size:13px;display:block;margin-top:8px}
+
+/* ---------- spacing visualiser ---------- */
+.x-margin-zone{display:flow-root;background:repeating-linear-gradient(45deg,#fed7aa,#fed7aa 6px,#ffedd5 6px,#ffedd5 12px);border:1px dashed #fb923c;border-radius:6px}
+.x-pad-zone{background:repeating-linear-gradient(-45deg,#bbf7d0,#bbf7d0 6px,#dcfce7 6px,#dcfce7 12px);border:2px solid #111827;border-radius:4px;transition:all .2s}
+.x-content-zone{background:#bfdbfe;color:#1e3a8a;font:600 13px/1 var(--font-mono);padding:12px;text-align:center;border-radius:3px}
+.x-calc{font:600 20px/1.3 var(--font-mono);background:var(--surface-2);border-radius:12px;padding:14px 16px;font-variant-numeric:tabular-nums}
+.x-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:22px}
+.x-tab{font:600 15px/1 var(--font-body);padding:12px 16px;border:0;background:none;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.x-tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.x-shades{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.x-shades button{height:44px;border-radius:7px;border:2px solid transparent;cursor:pointer;font:600 10px/1 var(--font-mono);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.x-shades button[aria-pressed="true"]{border-color:var(--ink);transform:translateY(-3px)}
+.x-swatches{display:flex;flex-wrap:wrap;gap:6px}
+.x-swatches button{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.x-swatches button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.x-ladder{display:grid;gap:4px}
+.x-ladder button{display:flex;align-items:baseline;justify-content:space-between;gap:12px;background:none;border:1px solid transparent;border-radius:10px;padding:6px 10px;cursor:pointer;color:var(--ink);text-align:left}
+.x-ladder button:hover{background:var(--surface-2)}
+.x-ladder button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.x-ladder code{font-size:12px;color:var(--muted);background:none;border:0}
+
+/* ---------- steps (button builder) ---------- */
+.x-steps{display:grid;gap:8px;counter-reset:s}
+.x-step{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);opacity:.5;transition:opacity .2s,border-color .2s}
+.x-step.is-done{opacity:1}
+.x-step.is-now{opacity:1;border-color:var(--accent);background:var(--accent-soft)}
+.x-step-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--font-mono);background:var(--surface-2)}
+.x-step.is-done .x-step-n{background:var(--ink);color:var(--bg)}
+.x-step p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.x-css-out{font:500 13px/1.6 var(--font-mono);color:var(--muted);background:var(--surface-2);border-radius:12px;padding:12px 14px;min-height:48px;overflow-x:auto}
+
+/* ---------- screen simulator ---------- */
+.x-sim-scroll{overflow-x:auto;padding-bottom:6px}
+.x-sim-frame{transition:width .15s;margin:0 auto}
+.x-ruler{display:flex;justify-content:space-between;font:500 12px/1 var(--font-mono);color:var(--muted);margin-top:6px}
+
+/* ---------- trade-offs ---------- */
+.x-btn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.x-btn-grid > *{font:600 12px/1 var(--font-body);min-width:0}
+.x-cssbtn{background:var(--btnc,#2563eb);color:#fff;border:0;padding:9px 4px;border-radius:7px;transition:background .2s}
+
+/* ---------- quiz / practice ---------- */
+.x-q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.x-q h3{font-family:var(--font-display);font-size:19px;margin:0 0 12px;display:flex;gap:10px}
+.x-q h3 b{color:var(--accent);font-family:var(--font-mono)}
+.x-q-opts{display:grid;gap:8px}
+.x-q-opts button{text-align:left;font:500 15px/1.4 var(--font-body);padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.x-q-opts button:hover:not(:disabled){border-color:var(--muted)}
+.x-q-opts button.is-good{background:var(--good-soft);border-color:var(--good)}
+.x-q-opts button.is-bad{background:var(--bad-soft);border-color:var(--bad)}
+.x-q-opts button:disabled{cursor:default}
+.x-q-why{font-size:14px;color:var(--muted);margin:10px 0 0}
+.x-score{font:700 22px/1 var(--font-display)}
+.x-checks{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.x-checks li{display:flex;gap:8px;align-items:center;font-size:15px}
+.x-checks li::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+.x-checks li.ok::before{content:"✓";display:grid;place-items:center;color:#fff;background:var(--good);border-color:var(--good);font-size:12px;font-weight:700}
+.x-checks li.ok{color:var(--good);font-weight:600}
+.x-badge{display:inline-block;font:700 12px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:var(--good-soft);color:var(--good)}
+
+/* ---------- cheat sheet ---------- */
+.x-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.x-table{width:100%;border-collapse:collapse;font-size:14px}
+.x-table th{text-align:left;font:600 12px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.x-table td{padding:9px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.x-table td:nth-child(2){font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+.x-table tr:last-child td{border-bottom:0}
+.x-group-row td{font:700 13px/1 var(--font-display)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)!important;background:var(--bg)}
+
+/* ---------- giant sticker box ---------- */
+#jarPreview{outline:1px dashed #94a3b8;outline-offset:2px}
+.x-jar{display:flex;flex-wrap:wrap;gap:10px;padding:18px;background:var(--surface-2);border-radius:var(--r);min-height:140px}
+.x-secret{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+@media (max-width:560px){ .x-secret{grid-template-columns:1fr} }
+
+/* ---------- guided presenter bar ---------- */
+.x-guide{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:4px;background:var(--pill);color:var(--pill-ink);border-radius:999px;padding:6px;box-shadow:0 14px 30px -12px #0008}
+.x-guide button{background:none;border:0;color:inherit;font:600 14px/1 var(--font-body);height:40px;min-width:40px;padding:0 12px;border-radius:999px;cursor:pointer}
+.x-guide button:hover{background:color-mix(in srgb,var(--pill-ink) 14%,transparent)}
+.x-guide #gToggle[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.x-guide .x-gcount{font:500 12px/1 var(--font-mono);opacity:.75;padding:0 6px;font-variant-numeric:tabular-nums}
+.x-help{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:70;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;width:min(320px,calc(100vw - 32px));box-shadow:0 20px 40px -20px #0006;font-size:14px}
+.x-help h4{margin:0 0 10px;font-family:var(--font-display);font-size:17px}
+.x-help dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0}
+.x-help dt kbd{font:600 12px/1 var(--font-mono);background:var(--surface-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 7px}
+.x-help dd{margin:0;color:var(--muted)}
+.x-guided .x-sec{min-height:calc(100vh - var(--header-h));display:flex;flex-direction:column;justify-content:center}
+.x-guided .x-sec > .x-in{width:100%}
+.x-pending{opacity:.08;filter:blur(3px);pointer-events:none;transition:opacity .35s,filter .35s}
+[data-reveal]{transition:opacity .35s,filter .35s}
+
+.x-foot{padding-block:48px 110px;color:var(--muted);font-size:14px}
+.x-pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6) rotate(-8deg);opacity:0}70%{transform:scale(1.08) rotate(2deg)}100%{transform:scale(1) rotate(var(--rot,-1.5deg));opacity:1}}
+
+/* ================= Lecture 21 additions ================= */
+:root{--brand:219 39 119}
+.x-learn-4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:980px){ .x-learn-4{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:520px){ .x-learn-4{grid-template-columns:1fr} }
+.x-learn em{display:inline-block;font:500 12px/1 var(--font-mono);font-style:normal;color:var(--muted);margin-top:10px}
+.x-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:980px){ .x-three{grid-template-columns:1fr} }
+.x-says{font-size:15px;background:var(--surface-2);border-radius:12px;padding:12px 14px;margin:0;min-height:48px}
+.x-ctrl{display:grid;gap:14px}
+.x-hint{font-size:13px;color:var(--muted);margin:0}
+
+/* presenter notes: only visible when the teacher turns them on (N) */
+.x-say{display:none;margin-top:22px;border:2px dashed var(--accent);border-radius:14px;padding:12px 16px;font-size:15px;background:var(--accent-soft)}
+.x-say b{color:var(--accent);font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;font-size:12px;margin-right:8px}
+.x-notes .x-say{display:block}
+.x-guide #gNotes[aria-pressed="true"]{background:color-mix(in srgb,var(--pill-ink) 22%,transparent)}
+
+/* theme-park rides (breakpoints) */
+.x-rides{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:560px){ .x-rides{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.x-ride{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--surface);transition:all .2s;opacity:.45}
+.x-ride b{display:block;font:700 16px/1.2 var(--font-mono)}
+.x-ride span{font-size:12px;color:var(--muted)}
+.x-ride.is-on{opacity:1;border-color:var(--good);background:var(--good-soft)}
+.x-ride.is-on b::after{content:" ✓";color:var(--good)}
+.x-fit{overflow:hidden;position:relative}
+.x-fit > .x-sim-frame{transform-origin:top left;transition:none}
+
+/* state lights */
+.x-lights{display:flex;flex-wrap:wrap;gap:8px}
+.x-light{font:600 13px/1 var(--font-mono);padding:8px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);transition:all .15s}
+.x-light.is-on{background:var(--good);border-color:var(--good);color:#fff}
+
+/* egg tray */
+.x-egg{cursor:pointer;user-select:none}
+.x-egg:hover{filter:brightness(.95)}
+
+/* polls + bug cards */
+.x-poll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){ .x-poll{grid-template-columns:1fr} }
+.x-votes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.x-vote{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--font-body);padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.x-vote b{font:700 14px/1 var(--font-mono);background:var(--surface);border-radius:6px;padding:3px 7px;min-width:26px;text-align:center}
+.x-flip-tall .x-flip-in,.x-flip-tall{min-height:210px}
+.x-flip-b code{background:#ffffff22;border-color:#ffffff33;color:inherit}
+:root[data-theme="light"] .x-flip-b code{background:#0000001a}
+.x-mini-code{font:500 12px/1.5 var(--font-mono);background:var(--surface-2);border-radius:8px;padding:8px 10px;margin:10px 0 0;white-space:pre-wrap;word-break:break-word}
+.x-brandchip{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.x-brandchip[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+input[type="color"]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:2px;cursor:pointer}
+.x-anim{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:900px){ .x-anim{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.x-anim .x-code{display:block;color:var(--accent);margin-top:8px}
+.x-anim .x-hint{margin-top:4px}
+#cfgSite button:not([class*="bg-"]):not([class*="border-brand"]){outline:2px dashed #ef4444;outline-offset:2px}
+.x-guide button{white-space:nowrap}
+@media (max-width:440px){ #gNotes,#gFull{display:none} }
+.x-learn-3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:860px){ .x-learn-3{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:520px){ .x-learn-3{grid-template-columns:1fr} }
+/* try-it editors and mini code */
+.x-try{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);padding:18px}
+.x-try-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.x-try-grid > *{min-width:0}
+@media (max-width:860px){ .x-try-grid{grid-template-columns:1fr} }
+.x-try-ta{background:var(--code-bg);color:var(--code-ink);border-color:var(--code-bg);font-size:13px;line-height:1.6;resize:vertical;white-space:pre;overflow-x:auto}
+.x-try-out{min-height:140px;transform:translateZ(0);overflow:hidden}
+.x-pre.x-mini{font-size:11px;line-height:1.55;padding:10px 12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.x-note p,.x-note li{overflow-wrap:anywhere}
+.x-three > *{min-width:0}
+</style>
+
+<header class="x-head">
+  <div class="x-head-in">
+    <a class="x-brand" href="#top"><span class="x-brand-mark">tw</span>Tailwind Layout Lab</a>
+    <nav class="x-head-links" aria-label="Shortcuts">
+      <a href="#learn">Topics</a>
+      <a href="#bugs">Bug hunt</a>
+      <a href="#quiz">Self-check</a>
+      <a href="#cheatsheet">Cheat sheet</a>
+    </nav>
+  </div>
+  <div class="x-progress" id="progress"></div>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="x-sec x-hero" id="top"><div class="x-in">
+  <div class="x-hero-grid">
+    <div>
+      <p class="x-crumb">Web Foundations › CSS › Tailwind, part 2</p>
+      <p class="x-eyebrow">Tailwind CSS · Layout and interaction</p>
+      <h1 class="x-h1">Last time, the ingredients. <span class="x-red">Today, the recipes.</span></h1>
+      <p class="x-lead">You already know the stickers: <code>bg-blue-500</code>, <code>p-4</code>, <code>text-xl</code>. Today you learn to <b>arrange</b> boxes, make a page <b>fit any screen</b>, and make things <b>react</b> when you touch them. All without writing a line of CSS.</p>
+      <div class="x-row">
+        <a class="x-btn x-btn-primary" href="#learn">Start learning ↓</a>
+        <a class="x-btn" href="#quiz">Jump to the self-check</a>
+      </div>
+    </div>
+    <div class="x-win" aria-label="Animated demo: the same page on a phone and a laptop">
+      <div class="x-win-bar"><i></i><i></i><i></i><span id="heroUrl">shop.html · 💻 laptop</span></div>
+      <div class="x-win-body tw" style="background:#fff;padding:18px;min-height:250px">
+        <div id="heroPage" class="mx-auto transition-all duration-700 ease-out" style="max-width:100%">
+          <div class="flex justify-between items-center bg-brand text-white rounded-lg px-4 py-3 mb-4"><b>Chai&nbsp;Co.</b><span id="heroLinks" class="text-sm">Home · Menu · Cart</span></div>
+          <div id="heroGrid" class="grid gap-3">
+            <div class="bg-amber-100 rounded-lg p-3 transition duration-300 hover:-translate-y-1 hover:shadow-lg"><div class="h-10 bg-amber-300 rounded mb-2"></div><b class="text-sm">Masala</b></div>
+            <div class="bg-sky-100 rounded-lg p-3 transition duration-300 hover:-translate-y-1 hover:shadow-lg"><div class="h-10 bg-sky-300 rounded mb-2"></div><b class="text-sm">Ginger</b></div>
+            <div class="bg-pink-100 rounded-lg p-3 transition duration-300 hover:-translate-y-1 hover:shadow-lg"><div class="h-10 bg-pink-300 rounded mb-2"></div><b class="text-sm">Rose</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="x-say"><b>Say</b>"Last class we learned the stickers. That was like learning ingredients: flour, sugar, eggs. Today we cook. By the end you'll build a page that works on your phone and your laptop without writing a single line of CSS."</div>
+</div></section>
+
+<!-- ============ TOPICS ============ -->
+<section class="x-sec" id="learn"><div class="x-in">
+  <p class="x-eyebrow">Today's recipes</p>
+  <h2 class="x-h2">Nine things you'll be able to do</h2>
+  <p class="x-lead">Each one has a playground. Try them yourself as we go.</p>
+  <div class="x-learn x-learn-3">
+    <a href="#flex"><b>01</b><strong>Flexbox</strong><span>Put boxes in one line, like kids holding hands</span></a>
+    <a href="#grid"><b>02</b><strong>Grid</strong><span>Rows and columns, like an egg tray</span></a>
+    <a href="#position"><b>03</b><strong>Positioning</strong><span>Stick a badge on top of an icon</span></a>
+    <a href="#spacing"><b>04</b><strong>Spacing tricks</strong><span>space-y, mx-auto and minus margins</span></a>
+    <a href="#responsive"><b>05</b><strong>Responsive</strong><span>Different stickers for different screens</span></a>
+    <a href="#states"><b>06</b><strong>States</strong><span>Stickers that only work sometimes</span></a>
+    <a href="#transitions"><b>07</b><strong>Transitions</strong><span>Change smoothly instead of snapping</span></a>
+    <a href="#animations"><b>08</b><strong>Animations</strong><span>Spinners, skeletons and live dots</span></a>
+    <a href="#config"><b>09</b><strong>Config</strong><span>Teach Tailwind your own stickers</span></a>
+  </div>
+</div></section>
+
+<!-- ============ FLEX ============ -->
+<section class="x-sec" id="flex"><div class="x-in">
+  <p class="x-eyebrow">Topic 1 · Flexbox</p>
+  <h2 class="x-h2">Boxes stack like plates until you say <code>flex</code></h2>
+  <p class="x-lead">Put <code>flex</code> on the <b>parent</b> and its children line up in a row, like kids holding hands. Then you choose how they spread out.</p>
+  <div class="x-two">
+    <div class="x-stack">
+      <div class="x-win">
+        <div class="x-win-bar"><i></i><i></i><i></i><span>practice.html</span></div>
+        <div class="x-win-body tw" style="background:#fff;padding:18px">
+          <div id="fxBox" class="bg-gray-200 p-4 rounded-lg" style="min-height:230px"></div>
+        </div>
+      </div>
+      <pre class="x-pre" id="fxCode"></pre>
+      <p class="x-says" id="fxSays"></p>
+    </div>
+    <div class="x-card x-ctrl">
+      <div><p class="x-label">On the parent: display</p><div class="x-seg" id="fxDisplay"></div></div>
+      <div><p class="x-label">Direction</p><div class="x-seg" id="fxDir"></div></div>
+      <div><p class="x-label">justify-: along the line</p><div class="x-seg" id="fxJustify"></div></div>
+      <div><p class="x-label">items-: the other direction</p><div class="x-seg" id="fxItems"></div></div>
+      <div><p class="x-label">gap: space between kids (× 4 = px)</p><div class="x-seg" id="fxGap"></div></div>
+      <div><p class="x-label">On child B only</p><div class="x-seg" id="fxGrow"></div></div>
+      <p class="x-hint">The kids are different heights on purpose, so you can see what <code>items-</code> does.</p>
+    </div>
+  </div>
+  <p class="x-quote"><code>flex</code> goes on the parent. The children are the ones that move.</p>
+  <div class="x-card x-mt">
+    <p class="x-label">The one idea that makes flex click: two directions</p>
+    <p class="x-p">A flex box has a <b>main direction</b> (the way the kids are lined up) and the <b>other direction</b> (across the line). <code>justify-</code> always works along the main direction. <code>items-</code> always works across it. <code>flex-col</code> turns the line downward, so the two swap.</p>
+    <div class="x-table-wrap"><table class="x-table"><thead><tr><th></th><th>flex-row (default)</th><th>flex-col</th></tr></thead><tbody>
+      <tr><td><b>Kids line up</b></td><td>left → right</td><td>top ↓ bottom</td></tr>
+      <tr><td><b>justify-…</b> moves them</td><td>left ↔ right</td><td>up ↕ down</td></tr>
+      <tr><td><b>items-…</b> moves them</td><td>up ↕ down</td><td>left ↔ right</td></tr>
+    </tbody></table></div>
+    <p class="x-hint" style="margin-top:10px">Test it in the playground above: pick <code>items-center</code>, then switch to <code>flex-col</code>. The kids are now centred left-to-right instead.</p>
+  </div>
+
+  <h3 class="x-h3 x-mt">Real example: build a navbar</h3>
+  <div class="x-win">
+    <div class="x-win-bar"><i></i><i></i><i></i><span>navbar.html</span></div>
+    <div class="x-win-body tw" style="background:#fff;padding:20px">
+      <nav id="navDemo" class="px-6 py-4 bg-pink-600 text-white rounded-lg">
+        <div class="font-bold text-2xl">🍵 Chai Co.</div>
+        <div id="navLinks"><span>Home</span><span>Menu</span><span>Contact</span></div>
+      </nav>
+    </div>
+  </div>
+  <div class="x-two" style="margin-top:16px">
+    <div class="x-stack" style="gap:10px">
+      <p class="x-label" style="margin:0">Toggle each sticker and read it like a sentence</p>
+      <div class="x-row" id="navStks"></div>
+      <p class="x-says" id="navSays"></p>
+    </div>
+    <pre class="x-pre" id="navCode"></pre>
+  </div>
+
+  <div class="x-try" data-file="navbar.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;nav class=&quot;flex justify-between items-center bg-pink-600 text-white px-6 py-4 rounded-lg&quot;&gt;
+  &lt;b class=&quot;text-2xl&quot;&gt;🍵 Chai Co.&lt;/b&gt;
+  &lt;div class=&quot;flex gap-6&quot;&gt;
+    &lt;a&gt;Home&lt;/a&gt;
+    &lt;a&gt;Menu&lt;/a&gt;
+    &lt;a&gt;Contact&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;</textarea><p class="x-hint" style="margin:8px 0 0">Try deleting <code>flex</code> from the &lt;nav&gt;, or change <code>justify-between</code> to <code>justify-center</code>.</p>
+  </div>
+  <div class="x-note" data-reveal><b class="x-tag">Quick check</b><p>Which class keeps the logo and the links on the same horizontal line? <b>Answer:</b> <code>flex</code>. Without it they stack. <code>items-center</code> lines them up vertically.</p></div>
+  <div class="x-say"><b>Say</b>Press → to add one sticker at a time: flex → gap-4 → justify-between → justify-center → items-center → flex-1 on B → flex-col. "justify controls the direction of the line. items controls the other direction."</div>
+</div></section>
+
+<!-- ============ GRID ============ -->
+<section class="x-sec" id="grid"><div class="x-in">
+  <p class="x-eyebrow">Topic 2 · Grid</p>
+  <h2 class="x-h2">Grid is an egg tray</h2>
+  <p class="x-lead"><code>grid grid-cols-3</code> makes a tray with 3 slots per row. Drop eggs in and they fill the slots left to right, then start a new row. Click an egg to make it bigger.</p>
+  <div class="x-two">
+    <div class="x-stack">
+      <div class="x-win">
+        <div class="x-win-bar"><i></i><i></i><i></i><span>egg-tray.html</span></div>
+        <div class="x-win-body tw" style="background:#fff;padding:18px">
+          <div id="eggTray"></div>
+        </div>
+      </div>
+      <pre class="x-pre" id="eggCode"></pre>
+    </div>
+    <div class="x-card x-ctrl">
+      <div><p class="x-label">Slots per row</p><div class="x-seg" id="eggCols"></div></div>
+      <div><p class="x-label">Gap</p><div class="x-seg" id="eggGap"></div></div>
+      <div><p class="x-label">Clicking an egg gives it…</p><div class="x-seg" id="eggMode"></div></div>
+      <div class="x-row"><button class="x-btn x-btn-sm" id="eggAdd">+ Add an egg</button><button class="x-btn x-btn-sm" id="eggDel">− Remove</button><button class="x-btn x-btn-sm" id="eggReset">Reset</button></div>
+      <p class="x-says" id="eggSays">Every egg takes 1 slot unless you say otherwise.</p>
+    </div>
+  </div>
+  <p class="x-quote">One line of things → <code>flex</code>. Rows and columns → <code>grid</code>.</p>
+
+  <div class="x-two x-mt">
+    <div class="x-card">
+      <p class="x-label">Real example: a dashboard is 4 slots wide</p>
+      <div class="x-win"><div class="x-win-body tw" style="background:#fff;padding:14px">
+        <div id="dashGrid" class="grid grid-cols-4 gap-3 h-40">
+          <div id="dashSide" class="col-span-1 bg-slate-800 text-white rounded-lg p-3 text-sm">Sidebar</div>
+          <div id="dashMain" class="col-span-3 bg-slate-100 rounded-lg p-3 text-sm">Main area</div>
+        </div>
+      </div></div>
+      <div class="x-row" style="margin-top:12px"><span class="x-label" style="margin:0">Sidebar takes</span><div class="x-seg" id="dashSpan"></div></div>
+      <p class="x-says" id="dashSays" style="margin-top:12px"></p>
+      <pre class="x-pre" id="dashCode" style="margin-top:12px"></pre>
+    </div>
+    <div class="x-card">
+      <p class="x-label">Quick sort: flex or grid?</p>
+      <div class="x-sort" id="fgSort"></div>
+      <p class="x-small x-muted" id="fgScore" style="margin:12px 0 0">0 of 6 sorted</p>
+    </div>
+  </div>
+
+  <div class="x-try" data-file="grid.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;div class=&quot;grid grid-cols-3 gap-4&quot;&gt;
+  &lt;div class=&quot;col-span-2 bg-amber-200 rounded-lg p-4&quot;&gt;Big egg (col-span-2)&lt;/div&gt;
+  &lt;div class=&quot;bg-sky-200 rounded-lg p-4&quot;&gt;2&lt;/div&gt;
+  &lt;div class=&quot;bg-pink-200 rounded-lg p-4&quot;&gt;3&lt;/div&gt;
+  &lt;div class=&quot;bg-lime-200 rounded-lg p-4&quot;&gt;4&lt;/div&gt;
+  &lt;div class=&quot;bg-violet-200 rounded-lg p-4&quot;&gt;5&lt;/div&gt;
+  &lt;div class=&quot;col-span-full bg-orange-200 rounded-lg p-4&quot;&gt;Footer (col-span-full)&lt;/div&gt;
+&lt;/div&gt;</textarea><p class="x-hint" style="margin:8px 0 0">Change <code>grid-cols-3</code> to <code>grid-cols-2</code> or <code>grid-cols-4</code> and watch the eggs re-flow.</p>
+  </div>
+  <div class="x-note" data-reveal><b class="x-tag">Quick check</b><p><code>grid-cols-3</code>, and one card uses <code>col-span-2</code>. How many columns does the next card get? <b>Answer: 1.</b> There is exactly one slot left in that row. (Spans <em>should</em> add up if you want one neat row. If they add up to more, the extra egg just moves to the next row. Nothing breaks. Try it in the tray.)</p></div>
+  <div class="x-say"><b>Say</b>"Flex is great for one line. A page of product cards, 3 across and many rows down, is a table of boxes." Make them repeat: "Navbar: flex. Product page: grid."</div>
+</div></section>
+
+<!-- ============ POSITION ============ -->
+<section class="x-sec" id="position"><div class="x-in">
+  <p class="x-eyebrow">Topic 3 · Positioning</p>
+  <h2 class="x-h2">Sticking one thing on top of another</h2>
+  <p class="x-lead">The red "3" on your WhatsApp icon sits <b>on top of</b> the icon. Flex and grid put things <em>next to</em> each other, so we need positioning.</p>
+
+  <h3 class="x-h3">Step 1 · Every box starts in "normal flow"</h3>
+  <p class="x-p">Normally each box takes its own place in line and the next box starts right after it, like people in a queue. That default is called <code>static</code>. Positioning lets one box <b>break out of the queue</b>. The big question is: <b>does it keep its place in the queue or not?</b> Switch Box 2 between the options and watch Box 3.</p>
+  <div class="x-two">
+    <div class="x-stack">
+      <div class="x-win"><div class="x-win-bar"><i></i><i></i><i></i><span>queue.html</span></div>
+        <div class="x-win-body tw relative" style="background:#fff;padding:18px">
+          <div class="space-y-2" id="flowBox">
+            <div class="bg-sky-200 rounded-lg p-3 font-semibold">Box 1</div>
+            <div id="flow2" class="bg-pink-400 text-white rounded-lg p-3 font-semibold">Box 2</div>
+            <div class="bg-lime-200 rounded-lg p-3 font-semibold">Box 3</div>
+          </div>
+        </div>
+      </div>
+      <pre class="x-pre" id="flowCode"></pre>
+    </div>
+    <div class="x-card x-ctrl">
+      <div><p class="x-label">Box 2 is…</p><div class="x-seg" id="flowSeg"></div></div>
+      <p class="x-says" id="flowSays"></p>
+      <p class="x-hint">The dashed outline shows where Box 2 <em>would</em> be in the queue.</p>
+    </div>
+  </div>
+
+  <h3 class="x-h3 x-mt">Step 2 · The five position types at a glance</h3>
+  <div class="x-table-wrap"><table class="x-table">
+    <thead><tr><th>Class</th><th>Measures its position from</th><th>Keeps its place in the queue?</th><th>Moves when you scroll?</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td><span class="x-stk x-stk--layout">static</span></td><td>nothing (it can't be moved)</td><td>✅ yes</td><td>✅ yes</td><td>the default for every box</td></tr>
+      <tr><td><span class="x-stk x-stk--layout">relative</span></td><td>its own normal spot</td><td>✅ yes</td><td>✅ yes</td><td>being the <b>anchor</b> for an absolute child</td></tr>
+      <tr><td><span class="x-stk x-stk--layout">absolute</span></td><td>the nearest <code>relative</code> parent (or the page if there is none)</td><td>❌ no, it's lifted out</td><td>✅ yes, with its parent</td><td>badges, tooltips, close (×) buttons</td></tr>
+      <tr><td><span class="x-stk x-stk--layout">fixed</span></td><td>the screen</td><td>❌ no</td><td>❌ never moves</td><td>chat buttons, cookie bars</td></tr>
+      <tr><td><span class="x-stk x-stk--layout">sticky</span></td><td>the top of the scroll area, once it gets there</td><td>✅ yes</td><td>until it hits <code>top-0</code>, then it sticks</td><td>navbars, table headers</td></tr>
+    </tbody></table></div>
+
+  <h3 class="x-h3 x-mt">Step 3 · Put them together: a notification badge</h3>
+  <div class="x-two">
+    <div class="x-stack">
+      <div class="x-win">
+        <div class="x-win-bar"><i></i><i></i><i></i><span>badge.html · the whole page</span></div>
+        <div class="x-win-body tw relative" style="background:#fff;min-height:230px;padding:56px 40px">
+          <p class="text-xs text-gray-400" style="position:absolute;bottom:10px;left:14px;margin:0">this grey area is the whole page</p>
+          <div id="bellWrap" class="relative inline-block">
+            <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center text-3xl">🔔</div>
+            <span id="badge" class="bg-red-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center">3</span>
+          </div>
+        </div>
+      </div>
+      <pre class="x-pre" id="badgeCode"></pre>
+    </div>
+    <div class="x-card x-ctrl">
+      <div><p class="x-label">On the bell (parent)</p><div class="x-seg" id="bgParent"></div></div>
+      <div><p class="x-label">On the badge (child)</p><div class="x-seg" id="bgChild"></div></div>
+      <div><p class="x-label">Where to put it</p><div class="x-seg" id="bgOffset"></div></div>
+      <p class="x-says" id="badgeSays"></p>
+      <p class="x-hint">Try it: turn off <code>relative</code> on the bell and watch the badge fly to the corner of the whole page.</p>
+    </div>
+  </div>
+  <p class="x-quote">Relative parent + absolute child. The parent is the anchor; the child floats inside it.</p>
+
+  <h3 class="x-h3 x-mt">Step 4 · How top, right, bottom and left work</h3>
+  <p class="x-p"><code>top-2</code> means "put my top edge 8px <b>below</b> the anchor's top edge" (2 × 4 = 8px). A <b>minus</b> flips the direction: <code>-top-2</code> puts it 8px <b>above</b> the edge, so it pokes outside. You usually only need two: one up/down (<code>top</code> or <code>bottom</code>) and one left/right (<code>left</code> or <code>right</code>).</p>
+  <div class="x-two">
+    <div class="x-stack">
+      <div class="x-win"><div class="x-win-bar"><i></i><i></i><i></i><span>offsets.html</span></div>
+        <div class="x-win-body tw x-center" style="background:#fff;min-height:240px">
+          <div class="relative w-56 h-36 rounded-xl border-2 border-dashed border-slate-400 bg-slate-50">
+            <span class="absolute bottom-2 left-3 text-xs text-slate-500">the anchor (relative)</span>
+            <div id="offChild" class="absolute bg-pink-500 text-white text-xs font-bold rounded-md px-2 py-1">me</div>
+          </div>
+        </div>
+      </div>
+      <pre class="x-pre" id="offCode"></pre>
+    </div>
+    <div class="x-card x-ctrl">
+      <div><p class="x-label">Up / down</p><div class="x-seg" id="offV"></div></div>
+      <div><p class="x-label">Left / right</p><div class="x-seg" id="offH"></div></div>
+      <p class="x-says" id="offSays"></p>
+      <p class="x-hint">Bonus: <code>inset-0</code> means top, right, bottom and left are all 0, so the child covers the whole anchor. Handy for image overlays.</p>
+    </div>
+  </div>
+
+  <div class="x-two x-mt">
+    <div class="x-card">
+      <p class="x-label">sticky and fixed: scroll inside the phone</p>
+      <div style="transform:translateZ(0);border-radius:14px;overflow:hidden;border:1px solid var(--line)" class="tw">
+        <div id="scrollPage" class="h-72 overflow-y-auto bg-white">
+          <nav id="stickyNav" class="sticky top-0 z-50 bg-brand text-white px-4 py-3 font-bold flex justify-between"><span>Chai Co.</span><span>☰</span></nav>
+          <div class="p-4 space-y-3" id="scrollFill"></div>
+          <button id="chatBtn" class="fixed bottom-4 right-4 bg-green-500 text-white rounded-full w-12 h-12 shadow-lg text-xl">💬</button>
+        </div>
+      </div>
+      <div class="x-row" style="margin-top:12px;gap:16px">
+        <button class="x-switch" id="topSwitch" role="switch" aria-checked="true"><span class="x-switch-track"></span>navbar has <code>top-0</code></button>
+        <button class="x-switch" id="fixedSwitch" role="switch" aria-checked="true"><span class="x-switch-track"></span>chat button is <code>fixed</code></button>
+      </div>
+      <p class="x-says" id="stickySays" style="margin-top:12px"></p>
+      <pre class="x-pre" id="stickyCode" style="margin-top:12px"></pre>
+    </div>
+    <div class="x-card">
+      <p class="x-label">z-index: who sits on top?</p>
+      <div class="x-win"><div class="x-win-body tw relative" style="background:#fff;min-height:200px">
+        <div id="zA" class="absolute top-6 left-6 w-40 h-28 bg-sky-400 rounded-xl shadow-lg p-3 font-bold text-white">Card A</div>
+        <div id="zB" class="absolute top-16 left-28 w-40 h-28 bg-pink-400 rounded-xl shadow-lg p-3 font-bold text-white z-10">Card B · z-10</div>
+      </div></div>
+      <div style="margin-top:12px"><p class="x-label">Card A's z-index</p><div class="x-seg" id="zSeg"></div></div>
+      <p class="x-hint" style="margin-top:10px">Higher number = closer to your face. Navbars usually get <code>z-50</code> so nothing covers them.</p>
+      <pre class="x-pre" id="zCode" style="margin-top:12px"></pre>
+      <div class="x-note" style="margin-top:12px"><b class="x-tag">Watch out</b><p><code>z-</code> only works on a box that has a position (<code>relative</code>, <code>absolute</code>, <code>fixed</code> or <code>sticky</code>). On a normal box it does nothing.</p></div>
+    </div>
+  </div>
+
+  <div class="x-try" data-file="badge.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;div class=&quot;relative inline-block&quot;&gt;
+  &lt;div class=&quot;w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center text-3xl&quot;&gt;🛒&lt;/div&gt;
+  &lt;span class=&quot;absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center&quot;&gt;2&lt;/span&gt;
+&lt;/div&gt;</textarea><p class="x-hint" style="margin:8px 0 0">Try <code>top-0 right-0</code>, then <code>bottom-0 left-0</code>. Then delete <code>relative</code> from the outer div and see where the badge goes.</p>
+  </div>
+  <div class="x-say"><b>Say</b>relative = "I'm the anchor". absolute = "lift me out and place me inside my anchor". fixed = "glued to the screen". sticky = "scroll normally, then stick". The minus in <code>-top-1</code> pushes outward. Then switch off <code>top-0</code>: the most common bug.</div>
+</div></section>
+
+<!-- ============ SPACING ============ -->
+<section class="x-sec" id="spacing"><div class="x-in">
+  <p class="x-eyebrow">Topic 4 · Spacing utilities</p>
+  <h2 class="x-h2">p is foam inside, m is the gap outside</h2>
+  <p class="x-lead">You know these: <code>p-4</code> is padding, <code>m-4</code> is margin, and <b>number × 4 = pixels</b>. Here are three new tricks.</p>
+  <div class="x-three">
+    <div class="x-card">
+      <p class="x-label">1 · space-y-4: only between</p>
+      <div class="x-win"><div class="x-win-body tw" style="background:#fff;padding:14px">
+        <div id="spyBox" class="space-y-4 rounded-lg p-2" style="background:repeating-linear-gradient(45deg,#fed7aa,#fed7aa 6px,#ffedd5 6px,#ffedd5 12px)">
+          <div class="bg-sky-300 rounded p-3 font-semibold">Box 1</div><div class="bg-sky-300 rounded p-3 font-semibold">Box 2</div><div class="bg-sky-300 rounded p-3 font-semibold">Box 3</div>
+        </div>
+      </div></div>
+      <button class="x-switch" id="spySwitch" role="switch" aria-checked="true" style="margin-top:12px"><span class="x-switch-track"></span><code>space-y-4</code> on the parent</button>
+      <p class="x-hint" style="margin-top:10px">16px <b>between</b> the boxes. None before the first, none after the last. Without it you'd write <code>mb-4</code> on every box and get an extra gap at the bottom.</p>
+      <pre class="x-pre" id="spyCode" style="margin-top:10px;font-size:12px"></pre>
+    </div>
+    <div class="x-card">
+      <p class="x-label">2 · mx-auto: centre a box</p>
+      <div class="x-win"><div class="x-win-body tw" style="background:#fff;padding:14px">
+        <div class="bg-gray-100 rounded p-2"><div id="mxBox" class="bg-violet-400 text-white rounded p-3 font-semibold text-center">I'm a box</div></div>
+      </div></div>
+      <div class="x-ctrl" style="margin-top:12px;gap:10px">
+        <div class="x-seg" id="mxWidth"></div>
+        <button class="x-switch" id="mxSwitch" role="switch" aria-checked="true"><span class="x-switch-track"></span><code>mx-auto</code></button>
+      </div>
+      <p class="x-hint" id="mxSays" style="margin-top:10px"></p>
+      <pre class="x-pre" id="mxCode" style="margin-top:10px;font-size:12px"></pre>
+    </div>
+    <div class="x-card">
+      <p class="x-label">3 · -mt-4: pull it up</p>
+      <div class="x-win"><div class="x-win-body tw" style="background:#fff;padding:14px">
+        <div class="bg-brand h-20 rounded-lg"></div>
+        <div id="nmCard" class="bg-white shadow-lg rounded-lg p-3 mx-4 relative font-semibold">Card pulled up 16px</div>
+      </div></div>
+      <button class="x-switch" id="nmSwitch" role="switch" aria-checked="true" style="margin-top:12px"><span class="x-switch-track"></span><code>-mt-4</code> on the card</button>
+      <p class="x-hint" style="margin-top:10px">A minus margin pulls the box up so it overlaps what's above. Great for overlapping card designs.</p>
+      <pre class="x-pre" id="nmCode" style="margin-top:10px;font-size:12px"></pre>
+    </div>
+  </div>
+
+  <div class="x-try" data-file="spacing.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;div class=&quot;max-w-xs mx-auto space-y-4&quot;&gt;
+  &lt;div class=&quot;bg-pink-500 h-16 rounded-lg&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;bg-white shadow-lg rounded-lg p-4 mx-4 -mt-8&quot;&gt;I overlap the pink bar&lt;/div&gt;
+  &lt;div class=&quot;bg-sky-200 rounded-lg p-4&quot;&gt;Space above me comes from space-y-4&lt;/div&gt;
+&lt;/div&gt;</textarea><p class="x-hint" style="margin:8px 0 0">Remove <code>mx-auto</code> and the column jumps to the left. Change <code>-mt-8</code> to <code>-mt-2</code>.</p>
+  </div>
+  <div class="x-say"><b>Say</b>Keep this to 5 minutes. "mx-auto only works if the box has a width. A full-width box has nothing to centre." Show it by switching to <code>w-full</code>.</div>
+</div></section>
+
+<!-- ============ RESPONSIVE ============ -->
+<section class="x-sec" id="responsive"><div class="x-in">
+  <p class="x-eyebrow">Topic 5 · Responsive design</p>
+  <h2 class="x-h2">Screen prefixes are theme-park ride signs</h2>
+  <p class="x-lead">A ride says "120 cm and taller only". <code>md:</code> says <b>"768px wide and bigger only"</b>. A phone is too small, so it uses the normal sticker. A laptop is big enough, so the <code>md:</code> sticker turns on.</p>
+  <p class="x-quote">No prefix = ALL screens. A prefix = that size AND BIGGER.</p>
+  <div class="x-card">
+    <div class="x-row" style="justify-content:space-between;margin-bottom:10px"><b id="rsDevice" style="font-family:var(--font-display);font-size:22px">📱 Phone</b><span class="x-code x-muted" id="rsW">375px</span></div>
+    <input type="range" id="rsRange" min="320" max="1400" step="5" value="375" aria-label="Pretend screen width">
+    <div class="x-rides" id="rsRides" style="margin-top:14px"></div>
+    <div class="x-fit x-mt" id="rsFit" style="margin-top:18px">
+      <div class="x-sim-frame x-win" id="rsFrame" style="width:375px"><div class="x-win-bar"><i></i><i></i><i></i><span>shop.html</span></div>
+        <div class="x-win-body tw" style="background:#fff;padding:0;max-height:460px;overflow:hidden">
+          <nav class="flex justify-between items-center bg-brand text-white px-4 py-3"><b>Chai Co.</b><span id="rsLinks">Home · Menu · Cart</span><span id="rsBurger" class="text-xl">☰</span></nav>
+          <div id="rsLayout" class="p-4 gap-4">
+            <aside id="rsSide" class="bg-slate-800 text-white rounded-lg p-3 text-sm">Sidebar<br>Filters<br>Offers</aside>
+            <div id="rsMain">
+              <h1 id="rsH1" class="font-bold mb-3 text-slate-900">Today's chai</h1>
+              <div id="rsCards" class="grid gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="x-label x-mt" style="margin-top:16px">Stickers in use right now (faded = waiting for a bigger screen, crossed = beaten by a bigger prefix)</p>
+    <div class="x-stack" id="rsStks" style="gap:8px"></div>
+    <div class="x-note" style="margin-top:18px"><b class="x-tag">How it reads</b><div id="rsRead" style="flex:1"></div></div>
+  </div>
+
+  <div class="x-card x-mt">
+    <p class="x-label">The code behind the shop above</p>
+    <pre class="x-pre" data-hl data-file="">&lt;nav class=&quot;flex justify-between items-center bg-brand text-white px-4 py-3&quot;&gt;
+  &lt;b&gt;Chai Co.&lt;/b&gt;
+  &lt;span class=&quot;hidden md:inline&quot;&gt;Home · Menu · Cart&lt;/span&gt;   &lt;!-- links: laptop only --&gt;
+  &lt;span class=&quot;md:hidden&quot;&gt;☰&lt;/span&gt;                          &lt;!-- burger: phone only --&gt;
+&lt;/nav&gt;
+
+&lt;div class=&quot;p-4 md:grid md:grid-cols-4 gap-4&quot;&gt;
+  &lt;aside class=&quot;hidden md:block&quot;&gt;Sidebar&lt;/aside&gt;             &lt;!-- hidden on phones --&gt;
+  &lt;main class=&quot;md:col-span-3&quot;&gt;
+    &lt;h1 class=&quot;text-2xl md:text-4xl lg:text-5xl&quot;&gt;Today&#x27;s chai&lt;/h1&gt;
+    &lt;div class=&quot;grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3&quot;&gt;
+      &lt;div&gt;Masala&lt;/div&gt; &lt;div&gt;Ginger&lt;/div&gt; &lt;div&gt;Rose&lt;/div&gt; …
+    &lt;/div&gt;
+  &lt;/main&gt;
+&lt;/div&gt;</pre>
+    <p class="x-hint" style="margin-top:10px">Read every class string from <b>left to right, smallest screen first</b>. The first class is the phone. Each prefix after it is an upgrade for a bigger screen.</p>
+  </div>
+
+  <div class="x-two x-mt">
+    <div class="x-card">
+      <p class="x-label">The show / hide trick</p>
+      <p class="x-p"><code>hidden md:block</code>: hidden on phones, shown from 768px. Use it for a <b>sidebar</b>.</p>
+      <p class="x-p"><code>block md:hidden</code>: shown <b>only</b> on phones. Use it for the <b>☰ menu</b> button.</p>
+      <p class="x-p"><b>Mobile-first</b> means: write the phone stickers first, then add <code>md:</code> and <code>lg:</code> to upgrade for bigger screens.</p>
+      <pre class="x-pre" data-hl data-file="">&lt;aside class=&quot;hidden md:block&quot;&gt;Sidebar&lt;/aside&gt;
+&lt;button class=&quot;block md:hidden&quot;&gt;☰ Menu&lt;/button&gt;</pre>
+      <div class="x-win" style="margin-top:12px"><div class="x-win-body tw" style="background:#fff;padding:14px">
+        <div class="flex gap-3 items-center"><aside class="hidden md:block bg-slate-800 text-white rounded-lg px-3 py-2 text-sm">Sidebar</aside><button class="block md:hidden bg-brand text-white rounded-lg px-3 py-2 text-sm">☰ Menu</button><span class="text-sm text-gray-500">← real classes: resize your window past 768px</span></div>
+      </div></div>
+    </div>
+    <div class="x-card">
+      <p class="x-label">Your real window, right now</p>
+      <div class="tw" style="font:700 26px/1.2 var(--font-display)">
+        <span class="sm:hidden">📱 base (under 640)</span><span class="hidden sm:inline md:hidden">sm: (640+)</span><span class="hidden md:inline lg:hidden">md: (768+)</span><span class="hidden lg:inline xl:hidden">lg: (1024+)</span><span class="hidden xl:inline">xl: (1280+)</span>
+      </div>
+      <p class="x-hint" style="margin-top:10px">These are real prefixes. Drag the edge of your browser window and watch them change.</p>
+      <pre class="x-pre" data-hl data-file="">&lt;span class=&quot;sm:hidden&quot;&gt;📱 base&lt;/span&gt;
+&lt;span class=&quot;hidden sm:inline md:hidden&quot;&gt;sm:&lt;/span&gt;
+&lt;span class=&quot;hidden md:inline lg:hidden&quot;&gt;md:&lt;/span&gt;
+&lt;span class=&quot;hidden lg:inline xl:hidden&quot;&gt;lg:&lt;/span&gt;
+&lt;span class=&quot;hidden xl:inline&quot;&gt;xl:&lt;/span&gt;</pre>
+    </div>
+  </div>
+
+  <h3 class="x-h3 x-mt">Try it: read this class out loud: <code>text-2xl md:text-4xl lg:text-5xl</code></h3>
+  <div class="x-flips x-flips-3" id="rsQuiz"></div>
+
+  <div class="x-try" data-file="responsive.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;div class=&quot;bg-pink-100 p-4 rounded-lg&quot;&gt;
+  &lt;h1 class=&quot;text-2xl md:text-4xl lg:text-5xl font-bold text-pink-700&quot;&gt;Hello!&lt;/h1&gt;
+  &lt;div class=&quot;grid grid-cols-1 md:grid-cols-3 gap-3 mt-3&quot;&gt;
+    &lt;div class=&quot;bg-white rounded p-3&quot;&gt;One&lt;/div&gt;
+    &lt;div class=&quot;bg-white rounded p-3&quot;&gt;Two&lt;/div&gt;
+    &lt;div class=&quot;bg-white rounded p-3&quot;&gt;Three&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</textarea><p class="x-hint" style="margin:8px 0 0">These prefixes follow your <b>real</b> browser width. Edit the code, then drag the window narrower and wider.</p>
+  </div>
+  <div class="x-say"><b>Say</b>Press → to step the screen: 375 → 640 → 768 → 1024 → 1280. Never skip this demo. If a student says "md means tablets only", answer: "tablets <b>and bigger</b>. Tall kids can ride the small-kid rides too."</div>
+</div></section>
+
+<!-- ============ STATES ============ -->
+<section class="x-sec" id="states"><div class="x-in">
+  <p class="x-eyebrow">Topic 6 · State variants</p>
+  <h2 class="x-h2">Stickers that only work <em>while</em> something is true</h2>
+  <p class="x-lead">A lift button lights up when you press it. <code>hover:</code>, <code>focus:</code> and <code>active:</code> are stickers that switch on only at that moment.</p>
+  <div class="x-two">
+    <div class="x-card">
+      <p class="x-label">Play with the real button</p>
+      <div class="x-win"><div class="x-win-body tw x-center" style="background:#fff;min-height:170px;flex-direction:column;gap:16px">
+        <div class="flex gap-3 flex-wrap justify-center">
+          <button id="stBtn" class="bg-blue-600 hover:bg-blue-700 active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 text-white font-semibold px-6 py-3 rounded-lg transition">Order chai</button>
+          <button disabled class="bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold px-6 py-3 rounded-lg">Sold out</button>
+        </div>
+        <input id="stInput" placeholder="Search menu…" class="border-2 border-gray-300 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 rounded-lg px-3 py-2 w-56">
+      </div></div>
+      <p class="x-label" style="margin-top:14px">Which stickers are switched on right now</p>
+      <div class="x-lights" id="stLights">
+        <span class="x-light" data-l="hover">hover:</span><span class="x-light" data-l="active">active:</span><span class="x-light" data-l="focus">focus:</span><span class="x-light" data-l="focus-visible">focus-visible:</span><span class="x-light is-on" data-l="disabled">disabled: (Sold out)</span>
+      </div>
+      <p class="x-hint" style="margin-top:10px">Hover, then click and hold. Then <b>click empty space and press Tab</b>: the ring is for keyboard users.</p>
+      <pre class="x-pre" data-hl data-file="">&lt;button class=&quot;bg-blue-600 hover:bg-blue-700
+               active:scale-95
+               focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300
+               text-white px-6 py-3 rounded-lg transition&quot;&gt;
+  Order chai
+&lt;/button&gt;
+
+&lt;button disabled class=&quot;bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed …&quot;&gt;
+  Sold out
+&lt;/button&gt;
+
+&lt;input class=&quot;border-2 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 …&quot;&gt;</pre>
+      <div class="x-table-wrap" style="margin-top:12px"><table class="x-table"><thead><tr><th>Prefix</th><th>Switches on when…</th></tr></thead><tbody>
+        <tr><td><code>hover:</code></td><td>the mouse is over it (phones have no hover!)</td></tr>
+        <tr><td><code>active:</code></td><td>it is being pressed down, only while you hold</td></tr>
+        <tr><td><code>focus:</code></td><td>it is selected, by a click <b>or</b> the Tab key. Great for inputs.</td></tr>
+        <tr><td><code>focus-visible:</code></td><td>it is selected <b>with the keyboard</b>. Mouse users don't see the ring; keyboard users do.</td></tr>
+        <tr><td><code>disabled:</code></td><td>the element has the <code>disabled</code> attribute</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="x-stack">
+      <div class="x-card">
+        <p class="x-label"><code>group</code> + <code>group-hover:</code></p>
+        <p class="x-p x-small">Normally <code>hover:</code> only reacts to the mouse on <b>that exact element</b>. But the arrow is tiny; we want it to move when you hover <b>anywhere on the card</b>. So: mark the card with <code>group</code>, and on the children write <code>group-hover:</code>, meaning "when my group is hovered".</p>
+        <div class="x-win"><div class="x-win-body tw" style="background:#fff">
+          <a href="#states" class="group block bg-gray-50 hover:bg-pink-50 border border-gray-200 rounded-xl p-5 transition" style="text-decoration:none;color:inherit">
+            <div class="flex justify-between items-center"><b class="text-lg group-hover:text-pink-600 transition">Hover anywhere on this card</b><span class="text-2xl transition group-hover:translate-x-2">→</span></div>
+            <p class="text-sm text-gray-500 mt-1 mb-0">The arrow and title react to the <b>parent</b> being hovered.</p>
+          </a>
+        </div></div>
+        <pre class="x-pre" style="margin-top:12px">&lt;<span class="t-tag">a</span> <span class="t-attr">class</span>=<span class="t-str">"<span class="x-hit">group</span> …"</span>&gt;
+  &lt;<span class="t-tag">b</span> <span class="t-attr">class</span>=<span class="t-str">"<span class="x-hit">group-hover:</span>text-pink-600"</span>&gt;…&lt;/<span class="t-tag">b</span>&gt;
+  &lt;<span class="t-tag">span</span> <span class="t-attr">class</span>=<span class="t-str">"<span class="x-hit">group-hover:</span>translate-x-2"</span>&gt;→&lt;/<span class="t-tag">span</span>&gt;
+&lt;/<span class="t-tag">a</span>&gt;</pre>
+      </div>
+      <div class="x-card x-card-tight">
+        <p class="x-label">Old CSS vs Tailwind</p>
+        <pre class="x-pre" style="white-space:pre-wrap"><span class="t-dim">/* old way: a separate rule, somewhere else */</span>
+<span class="t-tag">.btn:hover</span> { <span class="t-prop">background</span>: <span class="t-str">#1d4ed8</span>; }
+
+<span class="t-dim">&lt;!-- Tailwind: right on the button --&gt;</span>
+<span class="t-attr">class</span>=<span class="t-str">"bg-blue-600 hover:bg-blue-700"</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="x-try" data-file="states.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;a class=&quot;group block bg-gray-50 hover:bg-pink-50 border rounded-xl p-5 transition&quot;&gt;
+  &lt;b class=&quot;text-lg group-hover:text-pink-600&quot;&gt;Masala chai&lt;/b&gt;
+  &lt;span class=&quot;inline-block transition group-hover:translate-x-2&quot;&gt;→&lt;/span&gt;
+&lt;/a&gt;
+&lt;button class=&quot;mt-4 bg-green-600 hover:bg-green-700 active:scale-95 text-white px-5 py-2 rounded-lg transition&quot;&gt;
+  Add to cart
+&lt;/button&gt;</textarea><p class="x-hint" style="margin:8px 0 0">Change <code>hover:bg-green-700</code> to <code>hover:bg-black</code>, or <code>active:scale-95</code> to <code>active:scale-75</code>.</p>
+  </div>
+  <div class="x-say"><b>Say</b>Hover → "darker blue". Click and hold → "it shrinks, active:scale-95". Click empty space, press Tab → "keyboard users need this ring". Never skip the Tab demo.</div>
+</div></section>
+
+<!-- ============ TRANSITIONS ============ -->
+<section class="x-sec" id="transitions"><div class="x-in">
+  <p class="x-eyebrow">Topic 7 · Transitions</p>
+  <h2 class="x-h2">Light switch or dimmer?</h2>
+  <p class="x-lead">Without a transition, a hover change <b>snaps</b>, like a light switch. Add <code>transition</code> and it <b>fades</b>, like a dimmer. Hover both cards.</p>
+  <div class="x-two">
+    <div class="x-win"><div class="x-win-bar"><i></i><i></i><i></i><span>cards.html</span></div>
+      <div class="x-win-body tw" style="background:#f1f5f9;padding:32px 22px">
+        <div class="grid grid-cols-2 gap-5">
+          <div id="cardTwo" class="bg-white rounded-xl p-5 shadow transition duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:bg-pink-50"><b class="block text-lg">Card Two</b><span class="text-sm text-gray-500">with transition · fades</span></div>
+          <div class="bg-white rounded-xl p-5 shadow hover:-translate-y-1 hover:shadow-xl hover:bg-pink-50"><b class="block text-lg">Card Three</b><span class="text-sm text-gray-500">no transition · snaps</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="x-card x-ctrl">
+      <div><p class="x-label">Card Two's speed</p><div class="x-seg" id="trDur"></div></div>
+      <div><p class="x-label">Card Two's feel</p><div class="x-seg" id="trEase"></div></div>
+      <p class="x-says" id="trSays"></p>
+    </div>
+  </div>
+  <pre class="x-pre x-mt" id="trCode"></pre>
+  <div class="x-two x-mt">
+    <div class="x-card">
+      <p class="x-label">Where does <code>transition</code> go?</p>
+      <p class="x-p">On the <b>normal</b> classes, not behind <code>hover:</code>. It means "whenever anything about me changes, change it smoothly". The <code>hover:</code> classes are the <em>change</em>; <code>transition</code> is <em>how</em> it changes.</p>
+      <pre class="x-pre" data-hl data-file="">✅ class=&quot;transition duration-300 hover:bg-pink-50&quot;
+❌ class=&quot;hover:transition hover:bg-pink-50&quot;   ← only smooth one way</pre>
+    </div>
+    <div class="x-card">
+      <p class="x-label">The moving stickers (transforms)</p>
+      <div class="x-table-wrap"><table class="x-table"><tbody>
+        <tr><td><code>-translate-y-1</code></td><td>move up 4px (minus = up)</td></tr>
+        <tr><td><code>translate-x-2</code></td><td>move right 8px</td></tr>
+        <tr><td><code>scale-105</code></td><td>grow to 105%</td></tr>
+        <tr><td><code>scale-95</code></td><td>shrink to 95% (a "press")</td></tr>
+        <tr><td><code>rotate-6</code></td><td>tilt 6 degrees</td></tr>
+      </tbody></table></div>
+      <p class="x-hint" style="margin-top:10px">Transforms move how a box <em>looks</em> without pushing other boxes around, so they're perfect for hover effects.</p>
+    </div>
+  </div>
+  <p class="x-quote">The "card lifts on hover" recipe: <code>transition duration-300 hover:-translate-y-1 hover:shadow-xl</code></p>
+
+  <div class="x-try" data-file="lift.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;div class=&quot;bg-white rounded-xl p-6 shadow
+            transition duration-300 ease-out
+            hover:-translate-y-2 hover:shadow-2xl hover:scale-105&quot;&gt;
+  Hover me!
+&lt;/div&gt;</textarea><p class="x-hint" style="margin:8px 0 0">Change <code>duration-300</code> to <code>duration-1000</code>. Then delete <code>transition</code> and feel the snap.</p>
+  </div>
+  <div class="x-say"><b>Say</b>"Card Two lifts smoothly. Card Three jumps. The only difference is the word transition." Ask: "What's the difference?" Then write the recipe on the board.</div>
+</div></section>
+
+<!-- ============ ANIMATIONS ============ -->
+<section class="x-sec" id="animations"><div class="x-in">
+  <p class="x-eyebrow">Topic 8 · Animations</p>
+  <h2 class="x-h2">Animations play by themselves</h2>
+  <p class="x-lead">A <b>transition</b> needs a trigger, like hover. An <b>animation</b> just plays, usually on a loop. Tailwind has four ready-made ones.</p>
+  <div class="x-anim" id="animGrid">
+    <div class="x-card x-card-tight"><div class="tw x-center" style="height:110px"><button class="bg-brand text-white px-4 py-2 rounded-lg flex items-center gap-2"><span class="animate-spin inline-block w-4 h-4 border-2 border-white rounded-full" style="border-top-color:transparent"></span>Loading…</button></div><b class="x-code">animate-spin</b><p class="x-hint">The circle while YouTube buffers.</p><pre class="x-pre x-mini" data-hl>&lt;span class=&quot;animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full&quot;&gt;&lt;/span&gt;</pre></div>
+    <div class="x-card x-card-tight"><div class="tw" style="height:110px;padding-top:12px"><div class="animate-pulse flex gap-3"><div class="w-12 h-12 bg-gray-300 rounded-full"></div><div class="flex-1 space-y-2 pt-1"><div class="h-3 bg-gray-300 rounded"></div><div class="h-3 bg-gray-300 rounded w-2/3"></div></div></div></div><b class="x-code">animate-pulse</b><p class="x-hint">Skeleton blocks before Instagram posts load.</p><pre class="x-pre x-mini" data-hl>&lt;div class=&quot;animate-pulse&quot;&gt;
+  &lt;div class=&quot;h-3 bg-gray-300 rounded&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+    <div class="x-card x-card-tight"><div class="tw x-center" style="height:110px;flex-direction:column"><span class="text-sm text-gray-500">Scroll down</span><span class="animate-bounce text-3xl">↓</span></div><b class="x-code">animate-bounce</b><p class="x-hint">"Hey, there's more below."</p><pre class="x-pre x-mini" data-hl>&lt;span class=&quot;animate-bounce&quot;&gt;↓&lt;/span&gt;</pre></div>
+    <div class="x-card x-card-tight"><div class="tw x-center" style="height:110px"><span class="flex items-center gap-2 font-bold text-red-600"><span class="relative flex w-3 h-3"><span class="animate-ping absolute inline-flex w-full h-full rounded-full bg-red-400 opacity-75"></span><span class="relative inline-flex rounded-full w-3 h-3 bg-red-500"></span></span>LIVE</span></div><b class="x-code">animate-ping</b><p class="x-hint">A live-stream dot with ripples.</p><pre class="x-pre x-mini" data-hl>&lt;span class=&quot;relative flex w-3 h-3&quot;&gt;
+  &lt;span class=&quot;animate-ping absolute w-full h-full rounded-full bg-red-400&quot;&gt;&lt;/span&gt;
+  &lt;span class=&quot;relative w-3 h-3 rounded-full bg-red-500&quot;&gt;&lt;/span&gt;
+&lt;/span&gt;</pre></div>
+  </div>
+  <div class="x-two x-mt">
+    <div class="x-card">
+      <p class="x-label">Keep it purposeful</p>
+      <p class="x-p">Use animation to <b>say something</b>: loading, live, look here. Not to decorate.</p>
+      <button class="x-switch" id="chaosSwitch" role="switch" aria-checked="false"><span class="x-switch-track"></span>Show what "too much" looks like</button>
+      <div class="tw" id="chaosBox" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+    <div class="x-card">
+      <p class="x-label">Transition or animation?</p>
+      <div class="x-sort" id="taSort"></div>
+    </div>
+  </div>
+
+  <div class="x-try" data-file="animate.html">
+    <p class="x-label">✍️ Try it yourself: edit the code, the preview updates as you type</p>
+    <textarea>&lt;button class=&quot;bg-pink-600 text-white px-5 py-2 rounded-lg flex items-center gap-2&quot;&gt;
+  &lt;span class=&quot;animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full&quot;&gt;&lt;/span&gt;
+  Loading…
+&lt;/button&gt;
+&lt;p class=&quot;animate-bounce text-3xl mt-6&quot;&gt;↓&lt;/p&gt;</textarea><p class="x-hint" style="margin:8px 0 0">Swap <code>animate-spin</code> for <code>animate-ping</code> or <code>animate-pulse</code>.</p>
+  </div>
+  <div class="x-say"><b>Say</b>Point at each: spinner = YouTube buffering, pulse = Instagram skeleton, bounce = scroll arrow, ping = live dot. Then flip the "too much" switch: "for some people this even causes dizziness."</div>
+</div></section>
+
+<!-- ============ CONFIG ============ -->
+<section class="x-sec" id="config"><div class="x-in">
+  <p class="x-eyebrow">Topic 9 · Configuration</p>
+  <h2 class="x-h2">Teach Tailwind a new sticker</h2>
+  <p class="x-lead">Your brand pink is <code>#db2777</code>. Don't type it a hundred times. Tell Tailwind once, in a small script <b>after</b> the CDN line, and <code>bg-brand</code> works like any other sticker.</p>
+  <div class="x-two">
+    <div class="x-stack">
+      <pre class="x-pre" id="cfgCode"></pre>
+      <div class="x-card x-card-tight x-ctrl">
+        <div><p class="x-label">Change the brand colour</p><div class="x-row" id="cfgColors"><input type="color" id="cfgPick" value="#db2777" aria-label="Pick any brand colour"></div></div>
+        <button class="x-switch" id="cfgExtend" role="switch" aria-checked="true"><span class="x-switch-track"></span>use the word <code>extend</code></button>
+        <button class="x-switch" id="cfgOrder" role="switch" aria-checked="true"><span class="x-switch-track"></span>config script is <b>after</b> the CDN line</button>
+      </div>
+    </div>
+    <div class="x-stack">
+      <div class="x-win"><div class="x-win-bar"><i></i><i></i><i></i><span>my-brand.html</span></div>
+        <div class="x-win-body tw" id="cfgSite" style="background:#fff;padding:0">
+          <nav data-c="bg-brand" class="text-white px-4 py-3 font-bold flex justify-between"><span>Chai Co.</span><span>☰</span></nav>
+          <div class="p-5">
+            <h2 data-c="text-brand" class="text-2xl font-bold mb-2">Fresh chai, every day</h2>
+            <p data-c="text-gray-600" class="mb-4">Order online and pick up in 10 minutes.</p>
+            <div class="flex gap-3 flex-wrap">
+              <button data-c="bg-brand" class="text-white px-4 py-2 rounded-lg font-semibold">Order now</button>
+              <button data-c="border-brand text-brand" class="border-2 px-4 py-2 rounded-lg font-semibold bg-white">See menu</button>
+              <button data-c="bg-sky-500 text-white" class="px-4 py-2 rounded-lg font-semibold">Help</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="x-says" id="cfgSays"></p>
+    </div>
+  </div>
+  <div class="x-card x-mt">
+    <p class="x-label">Where it goes in your file</p>
+    <pre class="x-pre" data-hl data-file="index.html">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;!-- 1. load Tailwind first --&gt;
+  &lt;script src=&quot;https://cdn.tailwindcss.com&quot;&gt;&lt;/script&gt;
+  &lt;!-- 2. then teach it your stickers --&gt;
+  &lt;script&gt;
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { brand: &#x27;#db2777&#x27; }
+        }
+      }
+    }
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- 3. use them like any other sticker --&gt;
+  &lt;nav class=&quot;bg-brand text-white p-4&quot;&gt;Chai Co.&lt;/nav&gt;
+  &lt;h1 class=&quot;text-brand text-3xl&quot;&gt;Fresh chai&lt;/h1&gt;
+  &lt;button class=&quot;border-2 border-brand text-brand px-4 py-2&quot;&gt;Menu&lt;/button&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    <p class="x-hint" style="margin-top:10px">You can add more than colours the same way, for example <code>fontFamily</code> or <code>spacing</code>. Always inside <code>extend</code>.</p>
+  </div>
+  <div class="x-card x-mt">
+    <p class="x-label">Arbitrary values: one-off numbers in square brackets</p>
+    <div class="x-two" style="gap:16px">
+      <div class="x-stack" style="gap:10px">
+        <input class="x-input" id="arbIn" value="w-[260px] h-[90px] bg-[#1da1f2] text-white rounded-[22px] p-4" aria-label="Classes with arbitrary values" spellcheck="false">
+        <p class="x-hint">Used <b>once</b>? Square brackets. Used <b>everywhere</b>? Put it in the config.</p>
+        <pre class="x-pre" id="arbCss" style="font-size:12px"></pre>
+      </div>
+      <div class="x-win"><div class="x-win-body tw x-center" style="background:#fff;min-height:130px"><div id="arbOut">Tweet button</div></div></div>
+    </div>
+  </div>
+  <div class="x-say"><b>Say</b>Change the colour live: "One line, and the navbar, buttons and headings all changed." Then switch off <code>extend</code>: "the Help button lost its blue. Always use extend."</div>
+</div></section>
+
+<!-- ============ TOGETHER ============ -->
+<section class="x-sec" id="together"><div class="x-in">
+  <p class="x-eyebrow">Wrap-up</p>
+  <h2 class="x-h2">Is Tailwind always the answer?</h2>
+  <p class="x-lead">No. It's great for new projects, React apps and quick prototypes. Plain CSS is better in a big existing CSS codebase or for very heavy theming. A good developer knows both. Vote with a show of hands, then reveal.</p>
+  <div class="x-poll" id="pollList"></div>
+  <div class="x-card x-mt">
+    <p class="x-label">Practice project</p>
+    <p class="x-p">Build a page with a <b>sticky flex navbar</b>, a <b>grid</b> with a sidebar that <b>hides on phones</b>, cards that go <b>1 → 2 → 3 columns</b> and <b>lift on hover</b>, buttons with <b>states</b>, and your own <b>brand colour</b>.</p>
+    <p class="x-p" style="margin:0">Docs: <b>tailwindcss.com/docs</b></p>
+  </div>
+  <div class="x-say"><b>Say</b>Short on time? Do only A and B. Closing: "Last class you learned the ingredients. Today you cooked a full meal. Next time you see a website, guess: flex or grid? What happens on a phone?"</div>
+</div></section>
+
+<!-- ============ BUG HUNT ============ -->
+<section class="x-sec" id="bugs"><div class="x-in">
+  <p class="x-eyebrow">Bug hunt</p>
+  <h2 class="x-h2">Six things that break in class</h2>
+  <p class="x-lead">Read the code and guess what's wrong. Tap the card for the fix.</p>
+  <div class="x-flips x-flips-3" id="bugCards"></div>
+</div></section>
+
+<!-- ============ QUIZ ============ -->
+<section class="x-sec" id="quiz"><div class="x-in">
+  <p class="x-eyebrow">Self-check</p>
+  <h2 class="x-h2">Eight quick questions</h2>
+  <p class="x-lead">Pick an answer to see if you're right and why.</p>
+  <div class="x-stack" id="quizList"></div>
+  <div class="x-row x-mt" style="justify-content:space-between"><span class="x-score" id="quizScore">0 of 8 answered</span><button class="x-btn x-btn-sm" id="quizReset">Try again</button></div>
+</div></section>
+
+<!-- ============ CHEAT SHEET ============ -->
+<section class="x-sec" id="cheatsheet"><div class="x-in">
+  <p class="x-eyebrow">Cheat sheet</p>
+  <h2 class="x-h2">Today's stickers</h2>
+  <p class="x-lead">Search by sticker or by what it does.</p>
+  <input class="x-input" id="cheatSearch" placeholder="Try: center, sticky, md, hover, spin…" aria-label="Search the cheat sheet" style="max-width:420px;margin-bottom:16px">
+  <div class="x-table-wrap"><table class="x-table"><thead><tr><th>Sticker</th><th>Secret CSS</th><th>In plain words</th></tr></thead><tbody id="cheatBody"></tbody></table></div>
+</div></section>
+</main>
+
+<footer class="x-foot"><div class="x-in">Tailwind Layout Lab · Every playground on this page runs real Tailwind CSS.</div></footer>
+
+<div class="x-guide" role="toolbar" aria-label="Presenter controls">
+  <button id="gToggle" aria-pressed="false" title="Guided mode (G)">Guided: off</button>
+  <button id="gPrev" aria-label="Previous (←)">←</button>
+  <span class="x-gcount" id="gCount">1 / 1</span>
+  <button id="gNext" aria-label="Next (→)">→</button>
+  <button id="gNotes" aria-pressed="false" aria-label="Presenter notes (N)" title="Presenter notes (N)">📝</button>
+  <button id="gFull" aria-label="Full screen (F)">⛶</button>
+  <button id="gHelp" aria-label="Keyboard help" aria-expanded="false">?</button>
+</div>
+<div class="x-help" id="helpBox" hidden>
+  <h4>Presenting from this page</h4>
+  <dl>
+    <dt><kbd>G</kbd></dt><dd>Guided mode on or off. Each topic fills the screen; hidden parts reveal one at a time.</dd>
+    <dt><kbd>→</kbd> <kbd>Space</kbd></dt><dd>Next step or next topic. Flex adds one sticker, Positioning builds the badge, Responsive grows the screen.</dd>
+    <dt><kbd>←</kbd></dt><dd>Previous topic</dd>
+    <dt><kbd>N</kbd></dt><dd>Show or hide your "Say" notes. Turn them off before projecting.</dd>
+    <dt><kbd>F</kbd></dt><dd>Full screen</dd>
+  </dl>
+</div>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const steppers = {};
+
+/* ---------- shared helpers ---------- */
+function cat(c) {
+  if (/^(sm|md|lg|xl|hover|focus|focus-visible|active|disabled|group-hover|group):?/.test(c) && c.includes(':')) return 'pre';
+  if (c === 'group') return 'pre';
+  if (/^-?(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|space-[xy])-/.test(c)) return 'space';
+  if (/^(text|bg|border)-(white|black|brand|transparent|[a-z]+-\d+|\[.+\])$/.test(c)) return 'color';
+  if (/^(text-(xs|sm|base|lg|xl|\dxl|center)|font-)/.test(c)) return 'type';
+  if (/^(rounded|shadow|border|w-|h-|max-w|ring|opacity|scale|-?translate|transition|duration|ease|animate)/.test(c)) return 'shape';
+  if (/^(flex|grid|block|inline|hidden|justify-|items-|grid-cols|col-span|row-span|relative|absolute|fixed|sticky|-?top|-?right|-?bottom|-?left|z-)/.test(c)) return 'layout';
+  return 'custom';
+}
+function stk(c, tag = 'span', extra = '') {
+  const el = document.createElement(tag);
+  el.className = `x-stk x-stk--${cat(c)} ${extra}`.trim();
+  el.textContent = c;
+  if (tag === 'button') el.type = 'button';
+  return el;
+}
+function hlHTML(s) {
+  return esc(s)
+    .replace(/&lt;!--[\s\S]*?--&gt;/g, m => `<span class="t-dim">${m}</span>`)
+    .replace(/(&lt;\/?)([a-z0-9]+)/g, '$1<span class="t-tag">$2</span>')
+    .replace(/([a-z-]+)=&quot;([^&]*)&quot;/g, '<span class="t-attr">$1</span>=<span class="t-str">&quot;$2&quot;</span>');
+}
+function seg(container, options, initial, onPick) {
+  const el = typeof container === 'string' ? $(container) : container;
+  el.innerHTML = '';
+  options.forEach(o => {
+    const val = typeof o === 'string' ? o : o.v, label = typeof o === 'string' ? o : o.l;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'x-opt'; b.textContent = label; b.dataset.v = val;
+    b.setAttribute('aria-pressed', String(val === initial));
+    b.addEventListener('click', () => { $$('.x-opt', el).forEach(x => x.setAttribute('aria-pressed', String(x === b))); onPick(val); });
+    el.appendChild(b);
+  });
+  return { set(v) { $$('.x-opt', el).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); } };
+}
+function switchify(btn, onChange) {
+  btn.addEventListener('click', () => { const on = btn.getAttribute('aria-checked') !== 'true'; btn.setAttribute('aria-checked', String(on)); onChange(on); });
+}
+function flip(front, hint, backTitle, backHTML, tall) {
+  const b = document.createElement('button'); b.className = 'x-flip' + (tall ? ' x-flip-tall' : ''); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<div class="x-flip-in"><div class="x-flip-f"><b>${front}</b><small>${esc(hint)}</small></div><div class="x-flip-b"><b style="font-family:var(--font-display);font-size:19px">${esc(backTitle)}</b><small>${backHTML}</small></div></div>`;
+  b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
+  return b;
+}
+function sortGame(el, scoreEl, items, choices, noun) {
+  let done = 0;
+  items.forEach(([label, ans, why]) => {
+    const row = document.createElement('div'); row.className = 'x-sort-row';
+    row.innerHTML = `<b>${esc(label)}</b><span class="x-seg">${choices.map(c => `<button class="x-opt" type="button" data-c="${c}">${c}</button>`).join('')}</span><p class="x-why" hidden></p>`;
+    $$('button', row).forEach(b => b.addEventListener('click', () => {
+      const ok = b.dataset.c === ans;
+      if (!row.dataset.done) { row.dataset.done = 1; done++; if (scoreEl) scoreEl.textContent = `${done} of ${items.length} sorted`; }
+      row.classList.toggle('is-good', ok); row.classList.toggle('is-bad', !ok);
+      $$('button', row).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      const w = $('.x-why', row); w.hidden = false; w.textContent = (ok ? '✓ ' : `✗ It's ${ans}. `) + why;
+    }));
+    el.appendChild(row);
+  });
+}
+
+/* ---------- static code blocks + "try it yourself" editors ---------- */
+const setCode = (sel, code, file) => { const el = typeof sel === 'string' ? $(sel) : sel; el.innerHTML = (file ? `<span class="x-pre-file">${esc(file)}</span>` : '') + hlHTML(code); };
+$$('pre[data-hl]').forEach(p => setCode(p, p.textContent, p.dataset.file));
+$$('.x-try').forEach(t => {
+  const ta = $('textarea', t);
+  ta.className = 'x-input x-try-ta'; ta.spellcheck = false; ta.setAttribute('aria-label', 'Editable code');
+  ta.rows = Math.max(4, ta.value.split('\n').length + 1);
+  const grid = document.createElement('div'); grid.className = 'x-try-grid';
+  const win = document.createElement('div'); win.className = 'x-win';
+  win.innerHTML = `<div class="x-win-bar"><i></i><i></i><i></i><span>${esc(t.dataset.file)}</span></div><div class="x-win-body tw x-try-out" style="background:#fff"></div>`;
+  ta.replaceWith(grid);
+  const left = document.createElement('div'); left.className = 'x-stack'; left.style.gap = '8px';
+  const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'x-btn x-btn-sm'; reset.textContent = 'Reset code'; reset.style.alignSelf = 'flex-start';
+  left.append(ta, reset); grid.append(left, win);
+  const orig = ta.value, out = $('.x-try-out', win);
+  const render = () => { out.innerHTML = ta.value.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+=/gi, ' data-x='); };
+  ta.addEventListener('input', render);
+  reset.addEventListener('click', () => { ta.value = orig; render(); });
+  render();
+});
+
+/* ---------- HERO: the same page, phone ↔ laptop ---------- */
+(function hero() {
+  let wide = true;
+  const draw = () => {
+    $('#heroPage').style.maxWidth = wide ? '100%' : '190px';
+    $('#heroGrid').className = `grid gap-3 ${wide ? 'grid-cols-3' : 'grid-cols-1'}`;
+    $('#heroLinks').textContent = wide ? 'Home · Menu · Cart' : '☰';
+    $('#heroUrl').textContent = `shop.html · ${wide ? '💻 laptop' : '📱 phone'}`;
+  };
+  draw();
+  if (!reduced) setInterval(() => { wide = !wide; draw(); }, 2600);
+})();
+
+/* ---------- FLEX playground ---------- */
+(function flexDemo() {
+  const S = { d: 'block', dir: 'flex-row', j: 'justify-start', it: 'items-stretch', gap: 'gap-0', grow: 'none' };
+  const kids = [['A', 'bg-pink-500 h-12'], ['B', 'bg-pink-500 h-24'], ['C', 'bg-pink-500 h-16']];
+  const segs = {};
+  const parentCls = () => S.d === 'block' ? [] : ['flex', S.dir !== 'flex-row' && S.dir, S.j !== 'justify-start' && S.j, S.it !== 'items-stretch' && S.it, S.gap !== 'gap-0' && S.gap].filter(Boolean);
+  const draw = () => {
+    const pc = parentCls();
+    $('#fxBox').className = `bg-gray-200 p-4 rounded-lg ${pc.join(' ')}`;
+    $('#fxBox').innerHTML = kids.map(([t, c]) => `<div class="${c} ${t === 'B' && S.grow === 'flex-1' ? 'flex-1' : ''} text-white font-bold rounded-md p-4 ${S.d === 'block' ? 'mb-2' : ''}">${t}</div>`).join('');
+    $('#fxCode').innerHTML = hlHTML(`<div class="${pc.join(' ') || '(no flex yet)'}">\n  <div>A</div>\n  <div${S.grow === 'flex-1' ? ' class="flex-1"' : ''}>B</div>\n  <div>C</div>\n</div>`);
+    const says = {
+      'justify-start': 'packed at the start', 'justify-center': 'everyone in the middle', 'justify-between': 'first kid far left, last kid far right', 'justify-end': 'packed at the end',
+      'items-stretch': 'stretched to the same height', 'items-start': 'lined up at the top', 'items-center': 'lined up in the middle, top to bottom', 'items-end': 'lined up at the bottom' };
+    let t;
+    if (S.d === 'block') t = 'No flex: the kids stack on top of each other like plates.';
+    else {
+      t = `In a ${S.dir === 'flex-col' ? 'column' : 'row'}, ${says[S.j]}, ${says[S.it]}`;
+      if (S.gap !== 'gap-0') t += `, with ${+S.gap.split('-')[1] * 4}px between each kid`;
+      if (S.grow === 'flex-1') t += '. B takes all the leftover space';
+      t += '.';
+    }
+    $('#fxSays').textContent = t;
+    Object.entries(segs).forEach(([k, s]) => s.set(S[k]));
+  };
+  segs.d = seg('#fxDisplay', [{ v: 'block', l: 'none (stacked)' }, 'flex'], S.d, v => { S.d = v; draw(); });
+  segs.dir = seg('#fxDir', ['flex-row', 'flex-col'], S.dir, v => { S.dir = v; if (S.d === 'block') S.d = 'flex'; draw(); });
+  segs.j = seg('#fxJustify', ['justify-start', 'justify-center', 'justify-between', 'justify-end'], S.j, v => { S.j = v; if (S.d === 'block') S.d = 'flex'; draw(); });
+  segs.it = seg('#fxItems', ['items-stretch', 'items-start', 'items-center', 'items-end'], S.it, v => { S.it = v; if (S.d === 'block') S.d = 'flex'; draw(); });
+  segs.gap = seg('#fxGap', ['gap-0', 'gap-2', 'gap-4', 'gap-8'], S.gap, v => { S.gap = v; if (S.d === 'block') S.d = 'flex'; draw(); });
+  segs.grow = seg('#fxGrow', [{ v: 'none', l: 'nothing' }, 'flex-1'], S.grow, v => { S.grow = v; if (S.d === 'block') S.d = 'flex'; draw(); });
+  const script = [{ d: 'flex' }, { gap: 'gap-4' }, { j: 'justify-between' }, { j: 'justify-center' }, { it: 'items-center' }, { grow: 'flex-1' }, { dir: 'flex-col', grow: 'none' }];
+  let step = 0;
+  draw();
+
+  /* navbar */
+  const navAll = ['flex', 'justify-between', 'items-center'];
+  let navOn = [...navAll], linksFlex = true;
+  const navSays = { flex: 'put them in a row', 'justify-between': 'logo left, links right', 'items-center': 'big logo and small links centred top to bottom' };
+  const nav = () => {
+    $('#navDemo').className = `${navOn.join(' ')} px-6 py-4 bg-pink-600 text-white rounded-lg`;
+    $('#navLinks').className = linksFlex ? 'flex gap-6' : '';
+    const s = $('#navStks'); s.innerHTML = '';
+    navAll.forEach(c => { const b = stk(c, 'button', navOn.includes(c) ? '' : 'is-dim'); b.setAttribute('aria-pressed', String(navOn.includes(c))); b.addEventListener('click', () => { navOn = navOn.includes(c) ? navOn.filter(x => x !== c) : navAll.filter(x => x === c || navOn.includes(x)); nav(); }); s.appendChild(b); });
+    const lb = stk('links: flex gap-6', 'button', linksFlex ? '' : 'is-dim'); lb.addEventListener('click', () => { linksFlex = !linksFlex; nav(); }); s.appendChild(lb);
+    const parts = navOn.map(c => navSays[c]);
+    if (!navOn.includes('flex')) parts.unshift('no flex: logo and links stack like plates');
+    if (linksFlex) parts.push('links in a row, 24px apart');
+    $('#navSays').textContent = parts.join(', ') + '.';
+    $('#navCode').innerHTML = hlHTML(`<nav class="${navOn.join(' ')} px-6 py-4 bg-pink-600">\n  <div>🍵 Chai Co.</div>\n  <div class="${linksFlex ? 'flex gap-6' : ''}">…links…</div>\n</nav>`);
+  };
+  nav();
+
+  steppers.flex = {
+    enter() { Object.assign(S, { d: 'block', dir: 'flex-row', j: 'justify-start', it: 'items-stretch', gap: 'gap-0', grow: 'none' }); step = 0; draw(); navOn = []; linksFlex = false; nav(); },
+    next() {
+      if (step < script.length) { Object.assign(S, script[step++]); draw(); return true; }
+      const missing = navAll.find(c => !navOn.includes(c));
+      if (missing) { navOn = navAll.filter(x => x === missing || navOn.includes(x)); nav(); return true; }
+      if (!linksFlex) { linksFlex = true; nav(); return true; }
+      return false;
+    }
+  };
+})();
+
+/* ---------- GRID egg tray ---------- */
+(function gridDemo() {
+  const colors = ['bg-amber-200', 'bg-sky-200', 'bg-pink-200', 'bg-lime-200', 'bg-violet-200', 'bg-orange-200', 'bg-teal-200', 'bg-rose-200'];
+  let cols = 'grid-cols-3', gap = 'gap-4', mode = 'col-span-2';
+  let eggs = Array.from({ length: 6 }, () => '');
+  const draw = () => {
+    const t = $('#eggTray');
+    t.className = `grid ${cols} ${gap} bg-amber-50 rounded-xl p-3`;
+    t.innerHTML = '';
+    eggs.forEach((span, i) => {
+      const d = document.createElement('button'); d.type = 'button';
+      d.className = `x-egg ${colors[i % colors.length]} ${span} rounded-full border-0 h-16 font-bold text-slate-800 text-sm`;
+      d.textContent = span ? `${i + 1} · ${span}` : `Egg ${i + 1}`;
+      if (span === 'row-span-2') d.style.height = 'auto';
+      d.addEventListener('click', () => { eggs[i] = eggs[i] === mode ? '' : mode; draw(); });
+      t.appendChild(d);
+    });
+    $('#eggCode').innerHTML = hlHTML(`<div class="grid ${cols} ${gap}">\n` + eggs.map((s, i) => `  <div${s ? ` class="${s}"` : ''}>Egg ${i + 1}</div>`).join('\n') + '\n</div>');
+    const n = +cols.split('-')[2];
+    const big = eggs.filter(Boolean).length;
+    $('#eggSays').textContent = big ? `${n} slots per row. Bigger eggs take more slots, and anything that doesn't fit moves down to the next row.` : `${n} slots per row. ${eggs.length} eggs fill ${Math.ceil(eggs.length / n)} row${Math.ceil(eggs.length / n) > 1 ? 's' : ''}, left to right. Every egg takes 1 slot unless you say otherwise.`;
+  };
+  seg('#eggCols', ['grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'], cols, v => { cols = v; draw(); });
+  seg('#eggGap', ['gap-1', 'gap-4', 'gap-8'], gap, v => { gap = v; draw(); });
+  seg('#eggMode', ['col-span-2', 'col-span-full', 'row-span-2'], mode, v => { mode = v; });
+  $('#eggAdd').addEventListener('click', () => { if (eggs.length < 12) { eggs.push(''); draw(); } });
+  $('#eggDel').addEventListener('click', () => { if (eggs.length > 1) { eggs.pop(); draw(); } });
+  $('#eggReset').addEventListener('click', () => { eggs = Array.from({ length: 6 }, () => ''); draw(); });
+  draw();
+
+  const dash = s => {
+    $('#dashSide').className = `col-span-${s} bg-slate-800 text-white rounded-lg p-3 text-sm`;
+    $('#dashMain').className = `col-span-${4 - s} bg-slate-100 rounded-lg p-3 text-sm`;
+    $('#dashMain').textContent = `Main area · col-span-${4 - s}`;
+    $('#dashSide').textContent = `Sidebar · col-span-${s}`;
+    $('#dashSays').textContent = `${s} + ${4 - s} = 4 slots. Sidebar is ${s * 25}% wide, main is ${(4 - s) * 25}%.`;
+    setCode('#dashCode', `<div class="grid grid-cols-4 gap-3">\n  <aside class="col-span-${s}">Sidebar</aside>\n  <main class="col-span-${4 - s}">Main area</main>\n</div>`);
+  };
+  seg('#dashSpan', [{ v: '1', l: '1 slot' }, { v: '2', l: '2 slots' }], '1', v => dash(+v)); dash(1);
+
+  sortGame($('#fgSort'), $('#fgScore'), [
+    ['Navbar: logo + links', 'flex', 'One line of things.'], ['Product page, 3 across', 'grid', 'Rows and columns of cards.'], ['Two buttons side by side', 'flex', 'Just one short line.'],
+    ['Photo gallery', 'grid', 'A tray of equal slots.'], ['Dashboard: sidebar + main', 'grid', 'A whole page layout with spans.'], ['Icon next to its label', 'flex', 'Two things in a line, centred with items-center.']], ['flex', 'grid']);
+})();
+
+/* ---------- POSITION: badge, sticky, fixed, z ---------- */
+(function positionDemo() {
+  const S = { parent: 'relative', child: 'absolute', off: '-top-1 -right-1' };
+  const segs = {};
+  const draw = () => {
+    $('#bellWrap').className = `${S.parent === 'relative' ? 'relative ' : ''}inline-block`;
+    const abs = S.child === 'absolute';
+    $('#badge').className = `${abs ? 'absolute ' + (S.off === 'none' ? '' : S.off) : 'inline-flex ml-2 align-top'} bg-red-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center`;
+    $('#badgeCode').innerHTML = hlHTML(`<div class="${S.parent === 'relative' ? 'relative ' : ''}inline-block">\n  <div class="w-16 h-16 rounded-full …">🔔</div>\n  <span class="${abs ? 'absolute ' + (S.off === 'none' ? '' : S.off + ' ') : ''}bg-red-500 …">3</span>\n</div>`);
+    let t;
+    if (!abs) t = 'No absolute: the badge is a normal box, so it just sits next to the bell.';
+    else if (S.off === 'none') t = 'absolute, but no position given: it floats where it was. Tell it where to go with top/right.';
+    else if (S.parent !== 'relative') t = 'No anchor! The badge measures from the whole page, so it flies to the page corner.';
+    else if (S.off === 'top-0 right-0') t = 'Anchored to the bell, touching its top-right edges.';
+    else t = 'Anchored to the bell and nudged outward. The minus means "push outside". That\'s the real notification look.';
+    $('#badgeSays').textContent = t;
+    Object.entries(segs).forEach(([k, s]) => s.set(S[k]));
+  };
+  segs.parent = seg('#bgParent', [{ v: 'relative', l: 'relative' }, { v: 'static', l: 'nothing' }], S.parent, v => { S.parent = v; draw(); });
+  segs.child = seg('#bgChild', [{ v: 'absolute', l: 'absolute' }, { v: 'static', l: 'nothing' }], S.child, v => { S.child = v; draw(); });
+  segs.off = seg('#bgOffset', ['top-0 right-0', '-top-1 -right-1', { v: 'none', l: 'nowhere' }], S.off, v => { S.off = v; draw(); });
+  draw();
+  const script = [{ child: 'absolute', parent: 'relative', off: 'top-0 right-0' }, { off: '-top-1 -right-1' }, { parent: 'static' }, { parent: 'relative' }];
+  let step = 0;
+  steppers.position = {
+    enter() { Object.assign(S, { parent: 'static', child: 'static', off: 'none' }); step = 0; draw(); },
+    next() { if (step < script.length) { Object.assign(S, script[step++]); draw(); return true; } return false; }
+  };
+
+  /* normal flow: static vs relative vs absolute */
+  const slot = document.createElement('div'); slot.id = 'flowSlot'; slot.style.cssText = 'outline:2px dashed #94a3b8;outline-offset:-2px;border-radius:8px';
+  $('#flow2').before(slot); slot.appendChild($('#flow2'));
+  const flowSays = {
+    static: 'static (the default): Box 2 stands in its place in the queue. top/left would do nothing.',
+    relative: 'relative top-4 left-6: Box 2 slides 16px down and 24px right, but its place in the queue is <b>kept</b> (the dashed gap). Box 3 doesn\'t move.',
+    absolute: 'absolute top-4 left-6: Box 2 is <b>lifted out</b> of the queue. Box 3 moves up to fill the space, and Box 2 floats on top, measured from the window corner.' };
+  seg('#flowSeg', ['static', 'relative', 'absolute'], 'static', v => flow(v));
+  const flow = v => {
+    $('#flow2').className = `${v === 'static' ? '' : v + ' top-4 left-6 z-10 shadow-lg'} bg-pink-400 text-white rounded-lg p-3 font-semibold`;
+    if (v === 'absolute') $('#flow2').style.width = '60%'; else $('#flow2').style.width = '';
+    $('#flowSays').innerHTML = flowSays[v];
+    setCode('#flowCode', `<div>Box 1</div>\n<div class="${v === 'static' ? '' : v + ' top-4 left-6'}">Box 2</div>\n<div>Box 3</div>`);
+  };
+  flow('static');
+
+  /* offsets */
+  let ov = '-top-3', oh = '-right-3';
+  const offSay = c => { const neg = c.startsWith('-'), [side, n] = c.replace(/^-/, '').split('-'); const px = +n * 4; return px === 0 ? `touching the ${side} edge` : `${px}px ${neg ? 'outside' : 'inside'} the ${side} edge`; };
+  const off = () => { $('#offChild').className = `absolute ${ov} ${oh} bg-pink-500 text-white text-xs font-bold rounded-md px-2 py-1`; $('#offSays').textContent = `${ov}: ${offSay(ov)}. ${oh}: ${offSay(oh)}.`; setCode('#offCode', `<div class="relative …">\n  <div class="absolute ${ov} ${oh}">me</div>\n</div>`); };
+  seg('#offV', ['-top-3', 'top-0', 'top-4', 'bottom-0', '-bottom-3'], ov, v => { ov = v; off(); });
+  seg('#offH', ['-left-3', 'left-0', 'left-8', 'right-0', '-right-3'], oh, v => { oh = v; off(); });
+  off();
+
+  $('#scrollFill').innerHTML = Array.from({ length: 9 }, (_, i) => `<div class="bg-slate-100 rounded-lg p-3 text-sm text-slate-600">Post ${i + 1} · scroll me</div>`).join('');
+  let top = true, fixed = true;
+  const sticky = () => {
+    $('#stickyNav').className = `sticky ${top ? 'top-0' : ''} z-50 bg-brand text-white px-4 py-3 font-bold flex justify-between`;
+    $('#chatBtn').className = `${fixed ? 'fixed bottom-4 right-4' : 'ml-4 mb-4'} bg-green-500 text-white rounded-full w-12 h-12 shadow-lg text-xl`;
+    $('#stickySays').innerHTML = (top ? '<code>sticky top-0</code>: scrolls normally, then sticks at the top.' : '<code>sticky</code> without <code>top-0</code>: it doesn\'t know <em>where</em> to stick, so it scrolls away. The most common bug.')
+      + ' ' + (fixed ? 'The 💬 is <code>fixed</code>: glued to the screen.' : 'The 💬 is a normal box now: it waits at the very bottom.');
+    setCode('#stickyCode', `<nav class="sticky ${top ? 'top-0 ' : ''}z-50 bg-brand …">Chai Co.</nav>\n<div>…lots of posts…</div>\n<button class="${fixed ? 'fixed bottom-4 right-4 ' : ''}bg-green-500 rounded-full …">💬</button>`);
+  };
+  switchify($('#topSwitch'), v => { top = v; sticky(); });
+  switchify($('#fixedSwitch'), v => { fixed = v; sticky(); });
+  sticky();
+
+  const z = v => { $('#zA').className = `absolute top-6 left-6 w-40 h-28 bg-sky-400 rounded-xl shadow-lg p-3 font-bold text-white ${v}`; $('#zA').textContent = `Card A · ${v}`; setCode('#zCode', `<div class="relative">\n  <div class="absolute top-6 left-6 ${v}">Card A</div>\n  <div class="absolute top-16 left-28 z-10">Card B</div>\n</div>`); };
+  seg('#zSeg', ['z-0', 'z-10', 'z-50'], 'z-0', z); z('z-0');
+})();
+
+/* ---------- SPACING ---------- */
+(function spacingDemo() {
+  const spy = on => { $('#spyBox').classList.toggle('space-y-4', on); setCode('#spyCode', `<div class="${on ? 'space-y-4' : ''}">\n  <div>Box 1</div>\n  <div>Box 2</div>\n  <div>Box 3</div>\n</div>`); };
+  switchify($('#spySwitch'), spy); spy(true);
+  let w = 'max-w-[140px]', mx = true;
+  const mxDraw = () => {
+    $('#mxBox').className = `${w} ${mx ? 'mx-auto' : ''} bg-violet-400 text-white rounded p-3 font-semibold text-center`;
+    setCode('#mxCode', `<div class="${w}${mx ? ' mx-auto' : ''}">\n  I'm a box\n</div>`);
+    $('#mxSays').innerHTML = w === 'w-full' ? 'Full width: there is no empty space, so <b>nothing to centre</b>. mx-auto needs a width.' : mx ? 'Equal margin on left and right: centred.' : 'No mx-auto: the box sits on the left.';
+  };
+  seg('#mxWidth', [{ v: 'max-w-[140px]', l: 'max-w-[140px]' }, { v: 'w-1/2', l: 'w-1/2' }, { v: 'w-full', l: 'w-full' }], w, v => { w = v; mxDraw(); });
+  switchify($('#mxSwitch'), v => { mx = v; mxDraw(); });
+  mxDraw();
+  const nm = on => { $('#nmCard').className = `bg-white shadow-lg rounded-lg p-3 mx-4 relative font-semibold ${on ? '-mt-4' : 'mt-3'}`; $('#nmCard').textContent = on ? 'Card pulled up 16px' : 'Normal card'; setCode('#nmCode', `<div class="bg-brand h-20"></div>\n<div class="${on ? '-mt-4' : 'mt-3'} relative shadow-lg …">\n  Card\n</div>`); };
+  switchify($('#nmSwitch'), nm); nm(true);
+})();
+
+/* ---------- RESPONSIVE simulator ---------- */
+(function responsiveDemo() {
+  const r = $('#rsRange');
+  const BP = [['base', 0, 'everyone'], ['sm', 640, 'big phones'], ['md', 768, 'tablets'], ['lg', 1024, 'laptops'], ['xl', 1280, 'desktops']];
+  $('#rsRides').innerHTML = BP.map(([n, px, who]) => `<div class="x-ride" data-px="${px}"><b>${n === 'base' ? 'no prefix' : n + ':'}</b><span>${px ? px + 'px+' : 'all screens'} · ${who}</span></div>`).join('');
+  $('#rsCards').innerHTML = ['Masala', 'Ginger', 'Rose', 'Kesar', 'Mint', 'Elaichi'].map((t, i) => `<div class="${['bg-amber-100', 'bg-sky-100', 'bg-pink-100'][i % 3]} rounded-lg p-3"><div class="h-10 ${['bg-amber-300', 'bg-sky-300', 'bg-pink-300'][i % 3]} rounded mb-2"></div><b class="text-sm">${t}</b></div>`).join('');
+  /* each line: element, the stickers, and how to resolve them at a width */
+  const LINES = [
+    ['Cards', ['grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3']],
+    ['Heading', ['text-2xl', 'md:text-4xl', 'lg:text-5xl']],
+    ['Sidebar', ['hidden', 'md:block']],
+    ['Links', ['hidden', 'md:inline']],
+    ['☰ button', ['inline', 'md:hidden']],
+    ['Layout', ['block', 'md:grid', 'md:grid-cols-4']]];
+  const minW = c => { const m = c.match(/^(sm|md|lg|xl):/); return m ? { sm: 640, md: 768, lg: 1024, xl: 1280 }[m[1]] : 0; };
+  const winner = (cls, w) => { /* within each "group" the biggest active prefix wins */
+    const group = c => c.replace(/^(sm|md|lg|xl):/, '').replace(/-(\d+|\dxl|xl|[a-z]+)$/, '').replace(/^(hidden|block|inline|grid)$/, 'display');
+    const act = {}; cls.forEach(c => { if (w >= minW(c)) { const g = group(c); if (!act[g] || minW(c) >= minW(act[g])) act[g] = c; } });
+    return Object.values(act);
+  };
+  const fit = () => {
+    const w = +r.value, avail = $('#rsFit').clientWidth, f = $('#rsFrame');
+    const sc = Math.min(1, avail / w);
+    f.style.transform = `scale(${sc})`;
+    $('#rsFit').style.height = (f.offsetHeight * sc) + 'px';
+  };
+  const draw = () => {
+    const w = +r.value;
+    $('#rsFrame').style.width = w + 'px'; $('#rsW').textContent = w + 'px';
+    $('#rsDevice').textContent = w < 640 ? '📱 Phone' : w < 768 ? '📱 Big phone (sm)' : w < 1024 ? '📟 Tablet (md)' : w < 1280 ? '💻 Laptop (lg)' : '🖥️ Desktop (xl)';
+    $$('.x-ride').forEach(x => x.classList.toggle('is-on', w >= +x.dataset.px));
+    const md = w >= 768, lg = w >= 1024, sm = w >= 640;
+    $('#rsCards').className = `grid gap-3 ${lg ? 'grid-cols-3' : sm ? 'grid-cols-2' : 'grid-cols-1'}`;
+    $('#rsH1').className = `font-bold mb-3 text-slate-900 ${lg ? 'text-5xl' : md ? 'text-4xl' : 'text-2xl'}`;
+    $('#rsSide').style.display = md ? 'block' : 'none';
+    $('#rsLinks').style.display = md ? 'inline' : 'none';
+    $('#rsBurger').style.display = md ? 'none' : 'inline';
+    $('#rsLayout').className = `p-4 gap-4 ${md ? 'grid grid-cols-4' : 'block'}`;
+    $('#rsMain').className = md ? 'col-span-3' : '';
+    $('#rsSide').className = `bg-slate-800 text-white rounded-lg p-3 text-sm ${md ? 'col-span-1' : ''}`;
+    const box = $('#rsStks'); box.innerHTML = '';
+    LINES.forEach(([name, cls]) => {
+      const row = document.createElement('div'); row.className = 'x-row'; row.style.gap = '6px';
+      const lab = document.createElement('span'); lab.className = 'x-small x-muted'; lab.style.minWidth = '78px'; lab.textContent = name; row.appendChild(lab);
+      const win = winner(cls, w);
+      cls.forEach(c => row.appendChild(stk(c, 'span', win.includes(c) ? '' : w >= minW(c) ? 'is-struck' : 'is-dim')));
+      box.appendChild(row);
+    });
+    const rd = (c, need) => w >= need ? `<li><code>${c}</code>: ${need ? `${w} ≥ ${need} ✓ switched on` : 'no prefix, always on'}</li>` : `<li><code>${c}</code>: ${w} &lt; ${need} ✗ waiting</li>`;
+    const result = lg ? '3 columns' : sm ? '2 columns' : '1 column';
+    $('#rsRead').innerHTML = `<p style="margin:0 0 6px">The screen is <b>${w}px</b>. The browser reads <code>grid-cols-1 sm:grid-cols-2 lg:grid-cols-3</code> like this:</p><ul style="margin:0 0 6px;padding-left:20px">${rd('grid-cols-1', 0)}${rd('sm:grid-cols-2', 640)}${rd('lg:grid-cols-3', 1024)}</ul><p style="margin:0">If more than one is on, the <b>biggest prefix wins</b>. Result: <b>${result}</b>.</p>`;
+    fit();
+  };
+  r.addEventListener('input', draw); addEventListener('resize', fit); draw();
+  const widths = [375, 640, 768, 1024, 1280]; let step = 0;
+  steppers.responsive = {
+    enter() { step = 0; r.value = widths[0]; draw(); },
+    next() { if (step < widths.length - 1) { r.value = widths[++step]; draw(); return true; } return false; }
+  };
+  [['On a phone, which size?', 'text-2xl', '<code>text-2xl</code> = 24px. No prefix works everywhere.'], ['When does it become text-4xl?', 'At 768px', 'From 768px <b>and up</b> (<code>md:</code>).'], ['Who gets text-5xl?', 'Laptops and desktops', '1024px and up (<code>lg:</code>).']]
+    .forEach(([q, a, b]) => $('#rsQuiz').appendChild(flip(esc(q), 'Discuss in pairs, then tap', a, b)));
+})();
+
+/* ---------- STATES: live lights ---------- */
+(function statesDemo() {
+  const L = n => $(`.x-light[data-l="${n}"]`);
+  const btn = $('#stBtn'), inp = $('#stInput');
+  const set = (n, on) => L(n).classList.toggle('is-on', on);
+  btn.addEventListener('mouseenter', () => set('hover', true));
+  btn.addEventListener('mouseleave', () => { set('hover', false); set('active', false); });
+  btn.addEventListener('pointerdown', () => set('active', true));
+  addEventListener('pointerup', () => set('active', false));
+  const foc = () => { const el = document.activeElement; const f = el === btn || el === inp; set('focus', f); let fv = false; try { fv = f && el.matches(':focus-visible'); } catch {} set('focus-visible', fv); };
+  [btn, inp].forEach(el => { el.addEventListener('focus', () => setTimeout(foc)); el.addEventListener('blur', () => setTimeout(foc)); });
+})();
+
+/* ---------- TRANSITIONS ---------- */
+(function transitionsDemo() {
+  let dur = 'duration-300', ease = 'ease-out';
+  const draw = () => {
+    $('#cardTwo').className = `bg-white rounded-xl p-5 shadow transition ${dur} ${ease} hover:-translate-y-1 hover:shadow-xl hover:bg-pink-50`;
+    const ms = +dur.split('-')[1];
+    const feel = { 'ease-linear': 'the same speed the whole way, a bit robotic', 'ease-in': 'starts slow, ends fast', 'ease-out': 'starts fast, finishes gently, like a car braking. Feels natural', 'ease-in-out': 'slow, fast, slow' }[ease];
+    setCode('#trCode', `<!-- Card Two: fades -->\n<div class="shadow ${['transition', dur, ease].join(' ')} hover:-translate-y-1 hover:shadow-xl hover:bg-pink-50">Card Two</div>\n\n<!-- Card Three: snaps (no transition) -->\n<div class="shadow hover:-translate-y-1 hover:shadow-xl hover:bg-pink-50">Card Three</div>`, 'cards.html');
+    $('#trSays').textContent = `${ms} ms ≈ ${(ms / 1000).toFixed(2)} s. ${ms <= 150 ? 'Quick and snappy.' : ms <= 300 ? 'Perfect for hover.' : 'Slow: feels sluggish for a hover.'} ${ease}: ${feel}.`;
+  };
+  seg('#trDur', ['duration-75', 'duration-150', 'duration-300', 'duration-700', 'duration-1000'], dur, v => { dur = v; draw(); });
+  seg('#trEase', ['ease-linear', 'ease-in', 'ease-out', 'ease-in-out'], ease, v => { ease = v; draw(); });
+  draw();
+})();
+
+/* ---------- ANIMATIONS ---------- */
+(function animDemo() {
+  switchify($('#chaosSwitch'), on => {
+    $('#chaosBox').innerHTML = on ? ['animate-bounce', 'animate-spin', 'animate-ping', 'animate-pulse', 'animate-bounce', 'animate-spin'].map((a, i) => `<span class="${a} inline-block ${['bg-pink-400', 'bg-sky-400', 'bg-lime-400', 'bg-amber-400', 'bg-violet-400', 'bg-red-400'][i]} text-white font-bold rounded-lg px-3 py-2">BUY!</span>`).join('') + '<p class="x-hint" style="flex-basis:100%;margin-top:8px">Annoying, right? And it can make some people dizzy.</p>' : '';
+  });
+  sortGame($('#taSort'), null, [
+    ['Button darkens when hovered', 'transition', 'It needs a trigger: the hover.'], ['Spinner while loading', 'animation', 'It plays by itself.'], ['Card lifts when hovered', 'transition', 'Triggered by hover.'], ['Red LIVE dot ripples', 'animation', 'It loops on its own.']], ['transition', 'animation']);
+})();
+
+/* ---------- CONFIG ---------- */
+(function configDemo() {
+  let hex = '#db2777', extend = true, after = true;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(' ');
+  const presets = [['#db2777', 'pink'], ['#16a34a', 'green'], ['#2563eb', 'blue'], ['#ea580c', 'orange'], ['#7c3aed', 'violet']];
+  const cc = $('#cfgColors');
+  presets.forEach(([h, n]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'x-brandchip'; b.style.background = h; b.dataset.h = h; b.setAttribute('aria-label', n); b.addEventListener('click', () => { hex = h; $('#cfgPick').value = h; draw(); }); cc.insertBefore(b, $('#cfgPick')); });
+  $('#cfgPick').addEventListener('input', e => { hex = e.target.value; draw(); });
+  const draw = () => {
+    $$('.x-brandchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === hex)));
+    document.documentElement.style.setProperty('--brand', rgb(hex));
+    $$('[data-c]', $('#cfgSite')).forEach(el => {
+      /* brand only exists if the config ran (after the CDN); default colours vanish only if a loaded config forgot extend */
+      const keep = el.dataset.c.split(' ').filter(c => c.includes('brand') ? after : (extend || !after));
+      el.className = el.className.split(' ').filter(c => !/^(bg|text|border)-(brand|sky-500|gray-600)$/.test(c)).concat(keep).join(' ');
+    });
+    const cdn = '<span class="t-dim">&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</span>';
+    const cfg = `&lt;<span class="t-tag">script</span>&gt;
+  tailwind.config = {
+    <span class="t-prop">theme</span>: { ${extend ? '<span class="x-hit"><span class="t-prop">extend</span>: { </span>' : ''}<span class="t-prop">colors</span>: { <span class="t-prop">brand</span>: <span class="t-str">'${hex}'</span> } ${extend ? '<span class="x-hit">}</span> ' : ''}}
+  }
+&lt;/<span class="t-tag">script</span>&gt;`;
+    $('#cfgCode').innerHTML = after ? cdn + '\n' + cfg : cfg + '\n' + cdn + '  <span class="t-dim">← too late!</span>';
+    $('#cfgSays').innerHTML = !after ? 'The config ran <b>before</b> Tailwind loaded, so Tailwind never saw it. <code>bg-brand</code> does nothing.'
+      : !extend ? 'Without <code>extend</code> you <b>replaced</b> all colours. Now only <code>brand</code> exists: the Help button lost <code>bg-sky-500</code> and the grey text went black.'
+      : `<code>bg-brand</code>, <code>text-brand</code> and <code>border-brand</code> all use <b>${hex}</b>. One line changed the whole site.`;
+  };
+  switchify($('#cfgExtend'), v => { extend = v; draw(); });
+  switchify($('#cfgOrder'), v => { after = v; draw(); });
+  draw();
+  const PROP = { w: 'width', h: 'height', p: 'padding', m: 'margin', rounded: 'border-radius', bg: 'background-color', gap: 'gap', top: 'top', left: 'left' };
+  const arb = () => {
+    const v = $('#arbIn').value; $('#arbOut').className = v + ' flex items-center justify-center font-semibold';
+    const lines = v.split(/\s+/).map(c => c.match(/^([a-z]+)-\[(.+)\]$/)).filter(Boolean).map(([c, k, val]) => {
+      const prop = k === 'text' ? (val.startsWith('#') ? 'color' : 'font-size') : PROP[k] || k;
+      return `<span class="t-tag">.${esc(c).replace(/[\[\]#]/g, m => '\\' + m)}</span> { <span class="t-prop">${prop}</span>: <span class="t-str">${esc(val)}</span>; }`;
+    });
+    $('#arbCss').innerHTML = '<span class="t-dim">/* the CSS Tailwind writes for you */</span>\n' + (lines.join('\n') || '<span class="t-dim">(no bracket classes yet)</span>');
+  };
+  $('#arbIn').addEventListener('input', arb); arb();
+})();
+
+/* ---------- POLL ---------- */
+(function poll() {
+  const P = [['A', 'A brand-new React dashboard for a startup', 'Tailwind', 'New project, components, fast to build.'],
+    ['B', 'Joining a company with a big existing BEM CSS codebase', 'Traditional CSS', 'Stay consistent. Don\'t mix two styles in one project.'],
+    ['C', 'A quick landing page for an event this weekend', 'Tailwind', 'Fast to prototype.'],
+    ['D', 'One product sold under 50 brand themes', 'Traditional CSS + CSS variables', 'Change one central stylesheet per brand.']];
+  P.forEach(([k, q, a, why]) => {
+    const d = document.createElement('div'); d.className = 'x-card';
+    d.innerHTML = `<p class="x-label">Scenario ${k}</p><h3 class="x-h3">${esc(q)}</h3><div class="x-votes"><button class="x-vote" type="button">Tailwind <b>0</b></button><button class="x-vote" type="button">Plain CSS <b>0</b></button><button class="x-btn x-btn-sm" type="button" data-rev>Reveal</button></div><p class="x-q-why" hidden>Suggested: <b>${esc(a)}</b>. ${esc(why)} There's no single right answer.</p>`;
+    $$('.x-vote', d).forEach(v => { v.title = 'Click to add a vote, shift-click to remove'; v.addEventListener('click', e => { const b = $('b', v); b.textContent = Math.max(0, +b.textContent + (e.shiftKey ? -1 : 1)); }); });
+    $('[data-rev]', d).addEventListener('click', e => { const w = $('.x-q-why', d); w.hidden = !w.hidden; e.currentTarget.textContent = w.hidden ? 'Reveal' : 'Hide'; });
+    $('#pollList').appendChild(d);
+  });
+})();
+
+/* ---------- BUG HUNT ---------- */
+[['<code>&lt;nav class="sticky"&gt;</code>', 'The navbar scrolls away', 'Add <code>top-0</code>. Sticky needs to know <em>where</em> to stick.'],
+ ['<code>&lt;div class="w-full mx-auto"&gt;</code>', 'Not centred', 'A full-width box has nothing to centre. Give it a width: <code>max-w-md</code>.'],
+ ['<code>&lt;span class="absolute -top-1 -right-1"&gt;</code> inside a plain div', 'Badge flies to the page corner', 'Put <code>relative</code> on the parent. It\'s the anchor.'],
+ ['<code>theme: { colors: { brand: … } }</code>', 'bg-blue-500 stopped working', 'Wrap it in <code>extend</code>. Without it you replace every colour.'],
+ ['Config <code>&lt;script&gt;</code> placed above the CDN line', 'bg-brand does nothing', 'Move the config script <b>after</b> the CDN script.'],
+ ['"<code>md:</code> is for tablets only"', 'Laptops lose the style?', 'No: <code>md:</code> means 768px <b>and bigger</b>. Laptops get it too.']]
+  .forEach(([code, sym, fix]) => $('#bugCards').appendChild(flip(code, sym, 'The fix', fix, true)));
+
+/* ---------- QUIZ ---------- */
+(function quiz() {
+  const Q = [
+    ['Where does the flex class go?', ['On every child', 'On the parent box', 'On the <body> only', 'On the first child'], 1, 'flex goes on the parent. The children are what move.'],
+    ['On a flex row, which class pushes the logo left and the links right?', ['justify-center', 'items-center', 'justify-between', 'gap-4'], 2, 'justify-between sends the first child to one end and the last to the other.'],
+    ['grid-cols-3 with one col-span-2 card. How many columns does the next card get?', ['1', '2', '3', 'It breaks'], 0, 'One slot is left in that row, and every card takes 1 slot by default.'],
+    ['Your badge flies to the corner of the page. What\'s missing?', ['absolute on the badge', 'relative on the parent', 'z-50', 'flex on the parent'], 1, 'Without a relative anchor, absolute measures from the whole page.'],
+    ['What does md:text-4xl mean?', ['Only on tablets', 'Only on phones', 'From 768px and bigger', 'Below 768px'], 2, 'A prefix means that size AND bigger.'],
+    ['Which shows a ☰ button only on phones?', ['hidden md:block', 'block md:hidden', 'md:block', 'sm:hidden md:block'], 1, 'Visible by default, hidden from md: up.'],
+    ['Difference between a transition and an animation?', ['None', 'A transition needs a trigger; an animation plays by itself', 'Animations need hover', 'Transitions loop forever'], 1, 'Hover triggers a transition. animate-spin just plays.'],
+    ['Why use extend in tailwind.config?', ['It makes Tailwind faster', 'It adds your colours without deleting the defaults', 'It is required for arbitrary values', 'It loads the CDN'], 1, 'Without extend you replace all of Tailwind\'s colours.']];
+  const list = $('#quizList'); let answered = 0, right = 0;
+  const score = () => { $('#quizScore').textContent = answered === Q.length ? `You got ${right} of ${Q.length} right${right === Q.length ? ' 🎉' : ''}` : `${answered} of ${Q.length} answered`; };
+  const build = () => {
+    list.innerHTML = ''; answered = 0; right = 0;
+    Q.forEach(([q, opts, ans, why], i) => {
+      const d = document.createElement('div'); d.className = 'x-q';
+      d.innerHTML = `<h3><b>${i + 1}</b><span>${esc(q)}</span></h3><div class="x-q-opts">${opts.map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="x-q-why" hidden></p>`;
+      $$('button', d).forEach(b => b.addEventListener('click', () => {
+        const k = +b.dataset.k; $$('button', d).forEach(x => x.disabled = true);
+        b.classList.add(k === ans ? 'is-good' : 'is-bad'); $$('button', d)[ans].classList.add('is-good');
+        const w = $('.x-q-why', d); w.hidden = false; w.textContent = (k === ans ? 'Correct. ' : 'Not quite. ') + why;
+        answered++; if (k === ans) right++; score();
+      }));
+      list.appendChild(d);
+    });
+    score();
+  };
+  $('#quizReset').addEventListener('click', build); build();
+})();
+
+/* ---------- CHEAT SHEET ---------- */
+(function cheat() {
+  const CHEAT = [
+    ['Flexbox', [['flex', 'display: flex', 'children in a row (on the parent)'], ['flex-col', 'flex-direction: column', 'children in a column'], ['justify-between', 'justify-content: space-between', 'ends of the line'], ['justify-center', 'justify-content: center', 'middle of the line'], ['items-center', 'align-items: center', 'centre in the other direction'], ['gap-4', 'gap: 16px', 'space between children'], ['flex-1', 'flex: 1 1 0%', 'take the leftover space']]],
+    ['Grid', [['grid', 'display: grid', 'make an egg tray'], ['grid-cols-3', 'grid-template-columns: repeat(3, minmax(0, 1fr))', '3 slots per row'], ['col-span-2', 'grid-column: span 2 / span 2', 'take 2 slots'], ['col-span-full', 'grid-column: 1 / -1', 'take the whole row'], ['row-span-2', 'grid-row: span 2 / span 2', '2 rows tall']]],
+    ['Position', [['relative', 'position: relative', 'I\'m the anchor'], ['absolute', 'position: absolute', 'float inside my anchor'], ['fixed', 'position: fixed', 'glued to the screen'], ['sticky', 'position: sticky', 'scroll, then stick (needs top-0)'], ['top-0', 'top: 0px', 'touch the top edge'], ['-top-1', 'top: -4px', 'nudge outward at the top'], ['-right-1', 'right: -4px', 'nudge outward at the right'], ['z-50', 'z-index: 50', 'sit on top']]],
+    ['Spacing', [['space-y-4', '> * + * { margin-top: 16px }', 'space only between stacked children'], ['mx-auto', 'margin-left: auto;\nmargin-right: auto', 'centre a box (needs a width)'], ['-mt-4', 'margin-top: -16px', 'pull the box up'], ['max-w-md', 'max-width: 28rem', 'don\'t grow wider than 448px']]],
+    ['Responsive', [['sm:', '@media (min-width: 640px)', '640px and bigger'], ['md:', '@media (min-width: 768px)', '768px and bigger'], ['lg:', '@media (min-width: 1024px)', '1024px and bigger'], ['xl:', '@media (min-width: 1280px)', '1280px and bigger'], ['hidden md:block', 'display: none → block at 768px', 'hide on phones'], ['block md:hidden', 'display: block → none at 768px', 'phones only']]],
+    ['States', [['hover:', ':hover', 'mouse is on it'], ['focus:', ':focus', 'clicked into or tabbed to'], ['focus-visible:', ':focus-visible', 'focused with the keyboard'], ['active:', ':active', 'being pressed'], ['disabled:', ':disabled', 'button is switched off'], ['group', '(marks the parent)', 'put on the parent'], ['group-hover:', '.group:hover &', 'react when the parent is hovered']]],
+    ['Motion', [['transition', 'transition-property: color, background, …', 'change smoothly'], ['duration-300', 'transition-duration: 300ms', 'take 300 ms'], ['ease-out', 'cubic-bezier(0, 0, 0.2, 1)', 'fast start, gentle stop'], ['hover:-translate-y-1', 'transform: translateY(-4px)', 'move up 4px on hover'], ['hover:scale-105', 'transform: scale(1.05)', 'grow 5% on hover'], ['animate-spin', 'animation: spin 1s linear infinite', 'loading spinner'], ['animate-pulse', 'animation: pulse 2s … infinite', 'skeleton loader'], ['animate-bounce', 'animation: bounce 1s infinite', 'scroll-down arrow'], ['animate-ping', 'animation: ping 1s … infinite', 'live dot ripple']]],
+    ['Config', [['bg-brand', 'background-color: (your colour)', 'your own sticker from the config'], ['w-[300px]', 'width: 300px', 'one-off value in brackets'], ['bg-[#1da1f2]', 'background-color: #1da1f2', 'one-off colour']]]];
+  const body = $('#cheatBody');
+  const draw = q => {
+    q = q.trim().toLowerCase(); let html = '';
+    CHEAT.forEach(([g, rows]) => {
+      const hits = rows.filter(r => !q || r.join(' ').toLowerCase().includes(q) || g.toLowerCase().includes(q));
+      if (!hits.length) return;
+      html += `<tr class="x-group-row"><td colspan="3">${esc(g)}</td></tr>` + hits.map(r => `<tr><td><span class="x-stk x-stk--${cat(r[0])}">${esc(r[0])}</span></td><td style="white-space:pre">${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+    });
+    body.innerHTML = html || '<tr><td colspan="3" class="x-muted">Nothing matches. Try "center" or "md".</td></tr>';
+  };
+  $('#cheatSearch').addEventListener('input', e => draw(e.target.value)); draw('');
+})();
+
+/* ---------- GUIDED PRESENTER MODE ---------- */
+(function guide() {
+  const secs = $$('main > .x-sec');
+  let guided = false;
+  const curIdx = () => { const y = innerHeight * 0.4; let best = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= y) best = i; }); return best; };
+  const count = () => { $('#gCount').textContent = `${curIdx() + 1} / ${secs.length}`; };
+  const enter = s => { $$('[data-reveal]', s).forEach(e => e.classList.add('x-pending')); steppers[s.id]?.enter?.(); };
+  const goTo = (i, fresh) => { i = Math.max(0, Math.min(secs.length - 1, i)); const s = secs[i]; if (guided && fresh) enter(s); s.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); };
+  const next = () => {
+    const i = curIdx(), s = secs[i];
+    if (guided) { const st = steppers[s.id]; if (st && st.next()) return; const p = $('.x-pending', s); if (p) { p.classList.remove('x-pending'); return; } }
+    goTo(i + 1, true);
+  };
+  const prev = () => goTo(curIdx() - 1, false);
+  const setGuided = on => {
+    const at = curIdx();
+    guided = on; document.body.classList.toggle('x-guided', on);
+    const t = $('#gToggle'); t.setAttribute('aria-pressed', String(on)); t.textContent = on ? 'Guided: on' : 'Guided: off';
+    if (!on) $$('.x-pending').forEach(e => e.classList.remove('x-pending'));
+    secs[at].scrollIntoView({ block: 'start' });
+  };
+  const notes = () => { const on = document.body.classList.toggle('x-notes'); $('#gNotes').setAttribute('aria-pressed', String(on)); };
+  const full = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch {} };
+  $('#gToggle').addEventListener('click', () => setGuided(!guided));
+  $('#gNext').addEventListener('click', next); $('#gPrev').addEventListener('click', prev); $('#gFull').addEventListener('click', full); $('#gNotes').addEventListener('click', notes);
+  $('#gHelp').addEventListener('click', e => { const h = $('#helpBox'); h.hidden = !h.hidden; e.currentTarget.setAttribute('aria-expanded', String(!h.hidden)); });
+  document.addEventListener('keydown', e => {
+    if (e.target.closest?.('input,textarea,select,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (guided && e.key === ' ')) { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'g' || e.key === 'G') setGuided(!guided);
+    else if (e.key === 'n' || e.key === 'N') notes();
+    else if (e.key === 'f' || e.key === 'F') full();
+    else if (e.key === 'Escape') $('#helpBox').hidden = true;
+  });
+  const prog = () => { const h = document.documentElement; $('#progress').style.width = (h.scrollTop / Math.max(1, h.scrollHeight - innerHeight) * 100) + '%'; count(); };
+  addEventListener('scroll', prog, { passive: true }); prog();
+})();
+})();
+</script>
